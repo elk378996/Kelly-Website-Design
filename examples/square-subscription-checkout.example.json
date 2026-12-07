@@ -1,0 +1,26 @@
+{
+  "_note": "Sandbox-style example of the one Square subscription checkout sent after verified acceptance. Placeholders only. Create real values in your own Square sandbox, then production, and keep tokens in a secret store.",
+  "environment": "sandbox",
+  "application_id": "<your-square-sandbox-app-id>",
+  "location_id": "<your-sandbox-location-id>",
+  "plan": {
+    "name": "AI Starter Site, 4 pages, annual",
+    "cadence": "ANNUAL",
+    "price": {"amount": 59800, "currency": "USD"},
+    "renews_until_cancelled": true
+  },
+  "optional_addon": {"name": "SEO add-on", "price": {"amount": 29900, "currency": "USD"}, "billing": "one-time"},
+  "checkout": {
+    "item_description_heading": "AI Starter Site: Terms",
+    "reference_id": "request-<ID>",
+    "custom_fields": ["Approved domain"],
+    "collects": ["billing name", "email", "billing address", "card on file"]
+  },
+  "verification_before_launch": [
+    "payment status is COMPLETED, not just an enrollment or draft order",
+    "amount and plan match the approved total",
+    "reference_id matches the request ID",
+    "record payment and subscription IDs on the job ticket, never in Slack"
+  ],
+  "webhook": {"events": ["payment.updated", "subscription.created"], "url": "<your-webhook-endpoint>", "signature_key": "<stored-in-secret-manager>"}
+}

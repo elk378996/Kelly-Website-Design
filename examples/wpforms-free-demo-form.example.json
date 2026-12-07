@@ -1,0 +1,40 @@
+{
+  "_note": "Dummy field list for a Free Demo request form, modeled on the KWD form's structure. Not an export: no form ID, notification addresses, integrations, webhook URLs or license data. Rebuild it in WPForms by hand.",
+  "form_title": "Free Demo Request (example)",
+  "pages": [
+    {
+      "title": "About you",
+      "fields": [
+        {"type": "text", "label": "Your name", "required": true},
+        {"type": "email", "label": "Email", "required": true},
+        {"type": "text", "label": "Business name", "required": true},
+        {"type": "phone", "label": "Best phone number", "required": true, "format": "us"}
+      ]
+    },
+    {
+      "title": "Your business",
+      "fields": [
+        {"type": "textarea", "label": "What does your business do?", "required": true},
+        {"type": "text", "label": "Where do you serve customers?", "required": true},
+        {"type": "url", "label": "Current website or Facebook page (optional)"},
+        {"type": "file-upload", "label": "Logo (optional)", "extensions": "png,jpg,svg", "max_size_mb": 10},
+        {"type": "radio", "label": "Show a street address on your site?", "choices": ["Yes, show my street address", "No, show my town or area only"], "default": "No, show my town or area only"},
+        {"type": "text", "label": "Domain you'd like", "note": "The KWD Starter plugin adds a live RDAP availability check next to this field."}
+      ]
+    },
+    {
+      "title": "Agreement",
+      "fields": [
+        {"type": "checkbox", "label": "Terms", "required": true, "choices": ["I agree to the Starter Site Terms. Requesting a demo does not obligate me to buy."]},
+        {"type": "hidden", "label": "Terms agreed at", "default_value": "{date format=\"c\"}"},
+        {"type": "checkbox", "label": "Consent", "choices": ["OK to contact me about this request"]}
+      ]
+    }
+  ],
+  "settings": {
+    "anti_spam": "modern anti-spam + a CAPTCHA (wait for it to load before enabling submit)",
+    "confirmation": "Thanks! Your request number is {entry_id}. We'll email your private preview soon.",
+    "notifications": [{"to": "team@example.com", "subject": "New Free Demo request #{entry_id}"}],
+    "slack_alert": {"channel": "<your-private-channel>", "message": "New AI Starter request #{entry_id}", "include_fields": false}
+  }
+}
