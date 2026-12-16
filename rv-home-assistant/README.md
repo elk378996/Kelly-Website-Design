@@ -25,6 +25,7 @@ The camera wall and the full-screen camera page are HTML mockups: [eight live ti
 | `custom_templates/rv_source.jinja` | How a tile decides which live sensor to show |
 | `esphome/` | Phase 2 CAN listener and a commented device template |
 | `docs/INSTALL.md` | The click-by-click setup |
+| `docs/NETWORK.md` | One T-Mobile gateway, then the roof antenna |
 | `docs/hacs-list.yaml` | Marketplace / HACS install order |
 | `docs/PHASE2-CAN.md` | Optional CAN bridge |
 | `docs/ADDING-DEVICES.md` | Mopeka, Starlink, Peplink, TPMS, more sensors |
