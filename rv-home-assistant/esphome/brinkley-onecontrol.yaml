@@ -1,0 +1,122 @@
+# Phase 2 CAN bridge for a Brinkley. Do not flash this until
+# brinkley-discover.yaml has been on the bus and you have a written list
+# of addresses from THIS coach.
+#
+# The device block below is commented out, so this file currently only
+# listens, same as the discover file. Uncomment one device at a time,
+# after you have seen that address in the oc.discover log and you have
+# checked the function name.
+#
+# Node addresses are assigned per coach. 0x00 is a placeholder, not a
+# device. A wrong address is not a harmless miss: a relay ON command and
+# a motor FORWARD command are the same kind of frame. The only thing that
+# keeps a slide, awning, or jack still is that you never put its address
+# in this file.
+#
+# Do not add slides, awnings, levelers, or jacks here. This tablet setup
+# does not control them. The upstream package also has no motor device
+# file. Leave those nodes in the log so you know which addresses to avoid,
+# and do not copy awning blocks out of someone else's Brinkley repo.
+#
+# Pinned to esphome-onecontrol v1.2, which matches the device files named
+# below. Read the changelog before you move that pin.
+#
+# Recommended board: Waveshare ESP32-S3-RS485-CAN.
+# The board file sets CAN TX to GPIO15 and CAN RX to GPIO16.
+# Leave the onboard 120 ohm jumper off when this board is tapped in the
+# middle of the existing bus.
+
+esphome:
+  name: brinkley-can
+  friendly_name: Brinkley CAN
+
+logger:
+  level: INFO
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+
+packages:
+  onecontrol:
+    url: https://github.com/andrewcfitz/esphome-onecontrol
+    ref: v1.2
+    files:
+      - boards/waveshare-esp32-s3-rs485-can.yaml
+      - core.yaml
+      # Listen until every address below came from your own log.
+      # Comment this line out only after the devices you uncommented
+      # are the ones you meant. You can leave it on; it only logs.
+      - discover.yaml
+
+      # Replace dev_addr with the quoted address from oc.discover.
+      # Match the file to the function name in that log line:
+      #   DIMMABLE_LIGHT that really dims  -> devices/dimmable_light.yaml
+      #   DIMMABLE_LIGHT that strobes       -> devices/dimmable_light_switched.yaml
+      #   LATCHING_RELAY that is a light    -> devices/relay_light.yaml
+      #   LATCHING_RELAY pump or heater     -> devices/relay_switch.yaml
+      #   TANK_SENSOR                       -> devices/tank.yaml
+      #
+      # - path: devices/relay_light.yaml
+      #   vars:
+      #     dev_id: ceiling
+      #     dev_name: Ceiling
+      #     dev_addr: "0x00"
+      #     dev_icon: mdi:ceiling-light
+      #
+      # - path: devices/dimmable_light.yaml
+      #   vars:
+      #     dev_id: kitchen
+      #     dev_name: Kitchen
+      #     dev_addr: "0x00"
+      #     dev_icon: mdi:lightbulb
+      #
+      # - path: devices/relay_switch.yaml
+      #   vars:
+      #     dev_id: water_pump
+      #     dev_name: Water Pump
+      #     dev_addr: "0x00"
+      #     dev_icon: mdi:water-pump
+      #     dev_class: running
+      #
+      # - path: devices/relay_switch.yaml
+      #   vars:
+      #     dev_id: water_heater
+      #     dev_name: Water Heater
+      #     dev_addr: "0x00"
+      #     dev_icon: mdi:water-boiler
+      #     dev_class: heat
+      #
+      # - path: devices/tank.yaml
+      #   vars:
+      #     dev_id: tank_fresh
+      #     dev_name: Fresh Tank
+      #     dev_addr: "0x00"
+      #     dev_icon: mdi:cup-water
+      #
+      # - path: devices/tank.yaml
+      #   vars:
+      #     dev_id: tank_grey
+      #     dev_name: Grey Tank
+      #     dev_addr: "0x00"
+      #     dev_icon: mdi:water
+      #
+      # - path: devices/tank.yaml
+      #   vars:
+      #     dev_id: tank_black
+      #     dev_name: Black Tank
+      #     dev_addr: "0x00"
+      #     dev_icon: mdi:water-remove
+
+  # battery.yaml has no vars. It polls a few addresses that belonged to
+  # the coach it was written on. Leave it commented unless discover shows
+  # you a battery node and you have read that file.
+  # - path: battery.yaml

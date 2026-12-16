@@ -1,0 +1,153 @@
+{# Finds the live entity behind each tablet reading.
+   Import with the template context so these can see states:
+     {% from 'rv_source.jinja' import best_entity with context %}
+   An input_text helper, when filled in, always wins.
+#}
+
+{% macro _blob(s) -%}
+{{ (s.entity_id ~ ' ' ~ (s.name | default(''))) | lower }}
+{%- endmacro %}
+
+{% macro _row_ok(s, must_any, avoid, unit_list, numeric) -%}
+{%- set blob = _blob(s) -%}
+{%- set row = namespace(ok=true, score=1, phased=false) -%}
+{%- if s.entity_id.startswith('sensor.rv_') or s.entity_id.startswith('binary_sensor.rv_') -%}
+{%- set row.ok = false -%}
+{%- endif -%}
+{%- if numeric and not is_number(s.state) -%}
+{%- set row.ok = false -%}
+{%- endif -%}
+{%- if not numeric and s.state in ['unknown', 'unavailable', 'none', ''] -%}
+{%- set row.ok = false -%}
+{%- endif -%}
+{%- if unit_list | length > 0 and (s.attributes.unit_of_measurement | default('')) not in unit_list -%}
+{%- set row.ok = false -%}
+{%- endif -%}
+{%- for word in avoid -%}
+{%- if word in blob -%}{%- set row.ok = false -%}{%- endif -%}
+{%- endfor -%}
+{%- if must_any | length > 0 -%}
+{%- set row.hit = false -%}
+{%- for word in must_any -%}
+{%- if word in blob -%}{%- set row.hit = true -%}{%- endif -%}
+{%- endfor -%}
+{%- if not row.hit -%}{%- set row.ok = false -%}{%- endif -%}
+{%- endif -%}
+{%- if 'victron' in blob or 'cerbo' in blob -%}{%- set row.score = row.score + 5 -%}{%- endif -%}
+{%- if 'modbus' in blob -%}{%- set row.score = row.score + 3 -%}{%- endif -%}
+{%- if 'system' in blob or 'house' in blob -%}{%- set row.score = row.score + 2 -%}{%- endif -%}
+{%- if 'hughes' in blob or 'watchdog' in blob or 'power_watchdog' in blob -%}{%- set row.score = row.score + 6 -%}{%- endif -%}
+{%- if 'line_1' in blob or 'line 1' in blob or '_l1' in blob or ' l1' in blob -%}{%- set row.score = row.score + 1 -%}{%- endif -%}
+{%- if '_l1' in blob or ' l1' in blob or '_l2' in blob or ' l2' in blob or 'line_1' in blob or 'line 1' in blob or 'line_2' in blob or 'line 2' in blob or 'phase_1' in blob or 'phase_2' in blob -%}
+{%- set row.phased = true -%}
+{%- endif -%}
+{{ row.ok }}|{{ row.score }}|{{ row.phased }}
+{%- endmacro %}
+
+{% macro discover_entity(preferred, must_any, avoid, unit_list, numeric) -%}
+{%- set ns = namespace(eid='', score=-1) -%}
+{%- for eid in preferred -%}
+{%- set st = states(eid) -%}
+{%- set unit = state_attr(eid, 'unit_of_measurement') | default('') -%}
+{%- set unit_ok = unit_list | length == 0 or unit == '' or unit in unit_list -%}
+{%- set value_ok = (numeric and is_number(st)) or (not numeric and st not in ['unknown', 'unavailable', 'none', '']) -%}
+{%- if ns.score < 500 and value_ok and unit_ok -%}
+{%- set ns.eid = eid -%}
+{%- set ns.score = 500 -%}
+{%- endif -%}
+{%- endfor -%}
+{%- for s in states.sensor | sort(attribute='entity_id') -%}
+{%- set parts = _row_ok(s, must_any, avoid, unit_list, numeric).split('|') -%}
+{%- if parts | length == 3 and parts[0] | trim == 'True' and parts[1] | trim | int(0) > ns.score -%}
+{%- set ns.eid = s.entity_id -%}
+{%- set ns.score = parts[1] | int(0) -%}
+{%- endif -%}
+{%- endfor -%}
+{{ ns.eid }}
+{%- endmacro %}
+
+{% macro best_entity(helper, preferred, must_any, avoid, unit_list, numeric) -%}
+{%- set chosen = states(helper) | trim -%}
+{%- if chosen not in ['', 'unknown', 'unavailable', 'none', 'None'] and not chosen.startswith('sensor.rv_') and not chosen.startswith('binary_sensor.rv_') -%}
+{{ chosen }}
+{%- else -%}
+{{ discover_entity(preferred, must_any, avoid, unit_list, numeric) }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro sum_matching(must_any, avoid, unit_list) -%}
+{%- set ns = namespace(phased=[], plain='', pscore=-1) -%}
+{%- for s in states.sensor | sort(attribute='entity_id') -%}
+{%- set parts = _row_ok(s, must_any, avoid, unit_list, true).split('|') -%}
+{%- if parts | length == 3 and parts[0] | trim == 'True' -%}
+{%- if parts[2] | trim == 'True' -%}
+{%- set ns.phased = ns.phased + [s.state | float] -%}
+{%- elif parts[1] | int(0) > ns.pscore -%}
+{%- set ns.pscore = parts[1] | int(0) -%}
+{%- set ns.plain = s.state -%}
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{%- if ns.phased | length >= 2 -%}
+{{ ns.phased | sum }}
+{%- elif ns.plain != '' -%}
+{{ ns.plain }}
+{%- elif ns.phased | length == 1 -%}
+{{ ns.phased[0] }}
+{%- endif -%}
+{%- endmacro %}
+
+{% macro tank_ids(words, avoid) -%}
+{%- set ns = namespace(ids=[]) -%}
+{%- for s in states.sensor | sort(attribute='entity_id') -%}
+{%- set blob = _blob(s) -%}
+{%- set row = namespace(ok=true, hit=false) -%}
+{%- if s.entity_id.startswith('sensor.rv_') or not is_number(s.state) -%}
+{%- set row.ok = false -%}
+{%- endif -%}
+{%- if (s.attributes.unit_of_measurement | default('')) != '%' -%}
+{%- set row.ok = false -%}
+{%- endif -%}
+{%- for word in avoid -%}
+{%- if word in blob -%}{%- set row.ok = false -%}{%- endif -%}
+{%- endfor -%}
+{%- for word in words -%}
+{%- if word in blob -%}{%- set row.hit = true -%}{%- endif -%}
+{%- endfor -%}
+{%- if row.ok and row.hit -%}
+{%- set ns.ids = ns.ids + [s.entity_id] -%}
+{%- endif -%}
+{%- endfor -%}
+{{ ns.ids | join('|') }}
+{%- endmacro %}
+
+{% macro inverter_mode_entity() -%}
+{%- set ns = namespace(eid='', score=-1) -%}
+{%- for s in states.select | sort(attribute='entity_id') -%}
+{%- set opts = state_attr(s.entity_id, 'options') or [] -%}
+{%- set has_ids = 'charger_only' in opts and 'inverter_only' in opts and 'on' in opts and 'off' in opts -%}
+{%- set has_labels = 'Charger only' in opts and 'Inverter only' in opts and 'On' in opts and 'Off' in opts -%}
+{%- if has_ids or has_labels -%}
+{%- set score = 1 -%}
+{%- if 'passthrough' not in opts and 'Passthrough' not in opts -%}{%- set score = 2 -%}{%- endif -%}
+{%- if score > ns.score -%}
+{%- set ns.eid = s.entity_id -%}
+{%- set ns.score = score -%}
+{%- endif -%}
+{%- endif -%}
+{%- endfor -%}
+{{ ns.eid }}
+{%- endmacro %}
+
+{% macro inverter_mode_option(mode) -%}
+{%- set eid = inverter_mode_entity() | trim -%}
+{%- set opts = state_attr(eid, 'options') or [] -%}
+{%- set labels = {'on': 'On', 'off': 'Off', 'charger_only': 'Charger only', 'inverter_only': 'Inverter only'} -%}
+{%- if mode in opts -%}
+{{ mode }}
+{%- elif labels[mode] is defined and labels[mode] in opts -%}
+{{ labels[mode] }}
+{%- else -%}
+{{ mode }}
+{%- endif -%}
+{%- endmacro %}

@@ -1,0 +1,257 @@
+type: vertical-stack
+cards:
+  - type: heading
+    heading: Inverter switch
+  - type: markdown
+    content: >
+      This is the MultiPlus switch. On passes shore power through and can
+      charge or invert. Charger only stops making AC, so outlets stay on
+      only while shore power is coming in. Inverter only runs
+      the coach from the battery. Off kills inverter outlets.
+      The switch on the MultiPlus itself has to be On for these to work.
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: custom:mushroom-entity-card
+        entity: sensor.rv_inverter_mode
+        name: Switch
+        icon: mdi:toggle-switch
+        layout: horizontal
+      - type: custom:mushroom-entity-card
+        entity: sensor.rv_inverter_state
+        name: Doing now
+        icon: mdi:sine-wave
+        layout: horizontal
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+      - type: custom:mushroom-template-card
+        primary: "On"
+        icon: mdi:power
+        icon_color: green
+        layout: vertical
+        tap_action:
+          action: perform-action
+          perform_action: script.rv_victron_mode
+          data:
+            setting: "on"
+          confirmation:
+            text: >
+              Set the inverter to On? It can pass shore power through,
+              charge the battery, and make AC.
+        card_mod:
+          style: |
+            ha-card { min-height: 96px; }
+      - type: custom:mushroom-template-card
+        primary: Charger only
+        icon: mdi:battery-charging
+        icon_color: amber
+        layout: vertical
+        tap_action:
+          action: perform-action
+          perform_action: script.rv_victron_mode
+          data:
+            setting: charger_only
+          confirmation:
+            text: >
+              Charger only? The inverter stops making AC. Outlets stay on
+              only while shore power is coming in.
+        card_mod:
+          style: |
+            ha-card { min-height: 96px; }
+      - type: custom:mushroom-template-card
+        primary: Inverter only
+        icon: mdi:battery-arrow-up
+        icon_color: amber
+        layout: vertical
+        tap_action:
+          action: perform-action
+          perform_action: script.rv_victron_mode
+          data:
+            setting: inverter_only
+          confirmation:
+            text: >
+              Inverter only? The charger stops. The coach runs from the battery.
+        card_mod:
+          style: |
+            ha-card { min-height: 96px; }
+      - type: custom:mushroom-template-card
+        primary: "Off"
+        icon: mdi:power-off
+        icon_color: red
+        layout: vertical
+        tap_action:
+          action: perform-action
+          perform_action: script.rv_victron_mode
+          data:
+            setting: "off"
+          confirmation:
+            text: >
+              Turn the inverter off? AC outlets that run from the inverter will go dead.
+        card_mod:
+          style: |
+            ha-card { min-height: 96px; }
+  - type: heading
+    heading: Shore input current limit
+  - type: markdown
+    content: >
+      This is how many amps the inverter is allowed to draw from the pedestal.
+      Set it at or below the breaker you are plugged into. Open the card,
+      move the slider, and close it.
+  - type: custom:auto-entities
+    show_empty: false
+    card:
+      type: grid
+      columns: 2
+      square: false
+    card_param: cards
+    filter:
+      template: |
+        {% for s in states.number | sort(attribute='name') %}
+          {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+          {% if blob is search('shore current limit|ac input current limit|ac input limit') %}
+            {% if 'export' not in blob %}
+              {{ s.entity_id }}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+    options:
+      type: custom:mushroom-entity-card
+      layout: horizontal
+      icon: mdi:current-ac
+  - type: markdown
+    content: >
+      The limit shows up here after Victron GX is connected. Until then,
+      set it on the Cerbo or in the Remote Console below.
+  - type: heading
+    heading: ESS, when the coach has it
+  - type: custom:auto-entities
+    show_empty: false
+    card:
+      type: grid
+      columns: 2
+      square: false
+    card_param: cards
+    filter:
+      template: |
+        {% for s in states.select | sort(attribute='name') %}
+          {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+          {% set opts = state_attr(s.entity_id, 'options') or [] %}
+          {% if not ('charger_only' in opts and 'inverter_only' in opts) %}
+            {% if 'vrm portal' not in blob and blob is search('ess mode|dess mode') %}
+              {{ s.entity_id }}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+        {% for s in states.number | sort(attribute='name') %}
+          {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+          {% if blob is search('ess min|minimum soc|maximum charge current|dvcc maximum|grid setpoint|max feed-in|maximum inverter power') %}
+            {{ s.entity_id }}
+          {% endif %}
+        {% endfor %}
+    options:
+      type: custom:mushroom-entity-card
+      layout: horizontal
+      tap_action:
+        action: more-info
+  - type: heading
+    heading: Relays
+  - type: markdown
+    content: >
+      Open a relay before it switches. A relay can turn a coach load on or off.
+  - type: custom:auto-entities
+    show_empty: false
+    card:
+      type: grid
+      columns: 2
+      square: false
+    card_param: cards
+    filter:
+      template: |
+        {% for s in states.switch | sort(attribute='name') %}
+          {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+          {% if 'relay' in blob %}
+            {% if not blob is search('slide|jack|leveler|leveling|stabilizer|awning|hitch|tongue') %}
+              {{ s.entity_id }}
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+    options:
+      type: custom:mushroom-entity-card
+      layout: horizontal
+      tap_action:
+        action: more-info
+  - type: heading
+    heading: Cerbo Remote Console
+  - type: markdown
+    content: >
+      This is the Cerbo's own screen. Everything Victron can do is here,
+      including settings Home Assistant does not turn into a button.
+      If the window is blank, the Cerbo is refusing to be embedded.
+      Use Open Remote Console. That needs Remote Console on LAN.
+  - type: iframe
+    url: http://venus.local
+    aspect_ratio: "16:9"
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: custom:mushroom-template-card
+        primary: Open Remote Console
+        secondary: venus.local
+        icon: mdi:open-in-new
+        layout: horizontal
+        tap_action:
+          action: url
+          url_path: http://venus.local
+        card_mod:
+          style: |
+            ha-card { min-height: 88px; }
+      - type: custom:mushroom-template-card
+        primary: Open VRM
+        secondary: Victron's website
+        icon: mdi:cloud
+        layout: horizontal
+        tap_action:
+          action: url
+          url_path: https://vrm.victronenergy.com
+        card_mod:
+          style: |
+            ha-card { min-height: 88px; }
+  - type: heading
+    heading: Also from Victron GX
+  - type: markdown
+    content: >
+      Firmware, charge-current limits, and other writable settings the
+      integration created. Open a card before it changes. Installing
+      firmware restarts the Cerbo. Do that parked, on shore power.
+      Charge-curve voltages, assistants, and the Cerbo's own Wi-Fi setup
+      stay in Remote Console.
+  - type: custom:auto-entities
+    show_empty: false
+    card:
+      type: grid
+      columns: 2
+      square: false
+    card_param: cards
+    filter:
+      template: |
+        {% for s in states.update | sort(attribute='name') %}
+          {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+          {% if blob is search('victron|cerbo|venus') %}
+            {{ s.entity_id }}
+          {% endif %}
+        {% endfor %}
+        {% for s in states.button | sort(attribute='name') %}
+          {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+          {% if 'reboot' in blob and blob is search('victron|cerbo|venus|gx') %}
+            {{ s.entity_id }}
+          {% endif %}
+        {% endfor %}
+    options:
+      type: custom:mushroom-entity-card
+      layout: horizontal
+      tap_action:
+        action: more-info

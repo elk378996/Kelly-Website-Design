@@ -1,0 +1,126 @@
+# Tank levels for the tablet. OneControl (Bluetooth) or the optional CAN
+# bridge reports these as a percentage. Propane appears here too once a
+# Mopeka or OneControl propane sensor exists.
+# Grey and black "full" is a warning. A full fresh tank is not.
+
+template:
+  - sensor:
+      - name: RV Tank fresh
+        unique_id: rv_tank_fresh
+        unit_of_measurement: "%"
+        state_class: measurement
+        icon: mdi:cup-water
+        availability: >
+          {% from 'rv_source.jinja' import tank_ids with context %}
+          {% set manual = states('input_text.rv_pick_tank_fresh') | trim %}
+          {% set parts = (tank_ids(['fresh'], ['grey', 'gray', 'black', 'waste', 'heater', 'propane']) | trim).split('|') %}
+          {% set eid = manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[0] if parts and parts[0] else '') %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import tank_ids with context %}
+          {% set manual = states('input_text.rv_pick_tank_fresh') | trim %}
+          {% set parts = (tank_ids(['fresh'], ['grey', 'gray', 'black', 'waste', 'heater', 'propane']) | trim).split('|') %}
+          {% set eid = manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[0] if parts and parts[0] else '') %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import tank_ids with context %}
+            {% set manual = states('input_text.rv_pick_tank_fresh') | trim %}
+            {% set parts = (tank_ids(['fresh'], ['grey', 'gray', 'black', 'waste', 'heater', 'propane']) | trim).split('|') %}
+            {{ manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[0] if parts and parts[0] else '') }}
+
+      - name: RV Tank grey
+        unique_id: rv_tank_grey
+        unit_of_measurement: "%"
+        state_class: measurement
+        icon: mdi:water
+        availability: >
+          {% from 'rv_source.jinja' import tank_ids with context %}
+          {% set manual = states('input_text.rv_pick_tank_grey') | trim %}
+          {% set parts = (tank_ids(['grey', 'gray'], ['black', 'fresh', 'heater', 'propane']) | trim).split('|') %}
+          {% set eid = manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[0] if parts and parts[0] else '') %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import tank_ids with context %}
+          {% set manual = states('input_text.rv_pick_tank_grey') | trim %}
+          {% set parts = (tank_ids(['grey', 'gray'], ['black', 'fresh', 'heater', 'propane']) | trim).split('|') %}
+          {% set eid = manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[0] if parts and parts[0] else '') %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import tank_ids with context %}
+            {% set manual = states('input_text.rv_pick_tank_grey') | trim %}
+            {% set parts = (tank_ids(['grey', 'gray'], ['black', 'fresh', 'heater', 'propane']) | trim).split('|') %}
+            {{ manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[0] if parts and parts[0] else '') }}
+
+      - name: RV Tank grey 2
+        unique_id: rv_tank_grey_2
+        unit_of_measurement: "%"
+        state_class: measurement
+        icon: mdi:water
+        availability: >
+          {% from 'rv_source.jinja' import tank_ids with context %}
+          {% set manual = states('input_text.rv_pick_tank_grey_2') | trim %}
+          {% set parts = (tank_ids(['grey', 'gray'], ['black', 'fresh', 'heater', 'propane']) | trim).split('|') %}
+          {% set eid = manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[1] if parts | length > 1 and parts[1] else '') %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import tank_ids with context %}
+          {% set manual = states('input_text.rv_pick_tank_grey_2') | trim %}
+          {% set parts = (tank_ids(['grey', 'gray'], ['black', 'fresh', 'heater', 'propane']) | trim).split('|') %}
+          {% set eid = manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[1] if parts | length > 1 and parts[1] else '') %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import tank_ids with context %}
+            {% set manual = states('input_text.rv_pick_tank_grey_2') | trim %}
+            {% set parts = (tank_ids(['grey', 'gray'], ['black', 'fresh', 'heater', 'propane']) | trim).split('|') %}
+            {{ manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[1] if parts | length > 1 and parts[1] else '') }}
+
+      - name: RV Tank black
+        unique_id: rv_tank_black
+        unit_of_measurement: "%"
+        state_class: measurement
+        icon: mdi:water-remove
+        availability: >
+          {% from 'rv_source.jinja' import tank_ids with context %}
+          {% set manual = states('input_text.rv_pick_tank_black') | trim %}
+          {% set parts = (tank_ids(['black'], ['grey', 'gray', 'fresh', 'heater', 'propane']) | trim).split('|') %}
+          {% set eid = manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[0] if parts and parts[0] else '') %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import tank_ids with context %}
+          {% set manual = states('input_text.rv_pick_tank_black') | trim %}
+          {% set parts = (tank_ids(['black'], ['grey', 'gray', 'fresh', 'heater', 'propane']) | trim).split('|') %}
+          {% set eid = manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[0] if parts and parts[0] else '') %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import tank_ids with context %}
+            {% set manual = states('input_text.rv_pick_tank_black') | trim %}
+            {% set parts = (tank_ids(['black'], ['grey', 'gray', 'fresh', 'heater', 'propane']) | trim).split('|') %}
+            {{ manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[0] if parts and parts[0] else '') }}
+
+      - name: RV Tank propane
+        unique_id: rv_tank_propane
+        unit_of_measurement: "%"
+        state_class: measurement
+        icon: mdi:propane-tank
+        availability: >
+          {% from 'rv_source.jinja' import tank_ids with context %}
+          {% set manual = states('input_text.rv_pick_tank_propane') | trim %}
+          {% set parts = (tank_ids(['propane', 'lpg', 'lp gas', 'lp_gas'], ['heater', 'stove', 'furnace']) | trim).split('|') %}
+          {% set eid = manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[0] if parts and parts[0] else '') %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import tank_ids with context %}
+          {% set manual = states('input_text.rv_pick_tank_propane') | trim %}
+          {% set parts = (tank_ids(['propane', 'lpg', 'lp gas', 'lp_gas'], ['heater', 'stove', 'furnace']) | trim).split('|') %}
+          {% set eid = manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[0] if parts and parts[0] else '') %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import tank_ids with context %}
+            {% set manual = states('input_text.rv_pick_tank_propane') | trim %}
+            {% set parts = (tank_ids(['propane', 'lpg', 'lp gas', 'lp_gas'], ['heater', 'stove', 'furnace']) | trim).split('|') %}
+            {{ manual if manual not in ['', 'unknown', 'unavailable', 'none'] else (parts[0] if parts and parts[0] else '') }}

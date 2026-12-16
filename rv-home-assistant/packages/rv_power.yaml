@@ -1,0 +1,533 @@
+# Stable power readings for the tablet.
+# Prefer the built-in Victron GX integration (MQTT on the Cerbo).
+# If that integration is missing, these fall through to the optional Modbus
+# sensors (sensor.victron_modbus_*) and then to any other matching sensor.
+# Each reading has a "source" attribute naming the entity it used.
+
+template:
+  - sensor:
+      - name: RV Battery charge
+        unique_id: rv_battery_charge
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        icon: mdi:battery-high
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_battery_charge', ['sensor.victron_modbus_battery_soc', 'sensor.battery_state_of_charge', 'sensor.battery_soc', 'sensor.system_battery_state_of_charge', 'sensor.cerbo_gx_battery_state_of_charge'], ['state_of_charge', 'state of charge', 'battery_soc', 'battery soc', 'dc battery charge', 'dc_battery_charge', '_soc'], ['starter', 'engine', 'auxiliary', 'tablet', 'phone', 'kiosk', 'fully', '_min', '_max', 'minimum', 'maximum', 'yesterday', 'target', 'scheduled', 'dynamic', 'limit', 'health', 'vehicle', 'electric vehicle'], ['%'], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_battery_charge', ['sensor.victron_modbus_battery_soc', 'sensor.battery_state_of_charge', 'sensor.battery_soc', 'sensor.system_battery_state_of_charge', 'sensor.cerbo_gx_battery_state_of_charge'], ['state_of_charge', 'state of charge', 'battery_soc', 'battery soc', 'dc battery charge', 'dc_battery_charge', '_soc'], ['starter', 'engine', 'auxiliary', 'tablet', 'phone', 'kiosk', 'fully', '_min', '_max', 'minimum', 'maximum', 'yesterday', 'target', 'scheduled', 'dynamic', 'limit', 'health', 'vehicle', 'electric vehicle'], ['%'], true) | trim %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_battery_charge', ['sensor.victron_modbus_battery_soc', 'sensor.battery_state_of_charge', 'sensor.battery_soc', 'sensor.system_battery_state_of_charge', 'sensor.cerbo_gx_battery_state_of_charge'], ['state_of_charge', 'state of charge', 'battery_soc', 'battery soc', 'dc battery charge', 'dc_battery_charge', '_soc'], ['starter', 'engine', 'auxiliary', 'tablet', 'phone', 'kiosk', 'fully', '_min', '_max', 'minimum', 'maximum', 'yesterday', 'target', 'scheduled', 'dynamic', 'limit', 'health', 'vehicle', 'electric vehicle'], ['%'], true) | trim }}
+
+      - name: RV Battery voltage
+        unique_id: rv_battery_voltage
+        unit_of_measurement: V
+        device_class: voltage
+        state_class: measurement
+        icon: mdi:flash
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_battery_voltage', ['sensor.victron_modbus_battery_voltage', 'sensor.battery_voltage', 'sensor.cerbo_gx_battery_voltage'], ['battery_voltage', 'battery voltage', 'dc battery voltage', 'dc_battery_voltage', 'dc bus voltage', 'dc_bus_voltage'], ['starter', 'engine', 'auxiliary', 'pv', 'solar', 'panel', 'grid', 'shore', 'watchdog', 'line_1', 'line 1'], ['V', 'V DC'], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_battery_voltage', ['sensor.victron_modbus_battery_voltage', 'sensor.battery_voltage', 'sensor.cerbo_gx_battery_voltage'], ['battery_voltage', 'battery voltage', 'dc battery voltage', 'dc_battery_voltage', 'dc bus voltage', 'dc_bus_voltage'], ['starter', 'engine', 'auxiliary', 'pv', 'solar', 'panel', 'grid', 'shore', 'watchdog', 'line_1', 'line 1'], ['V', 'V DC'], true) | trim %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_battery_voltage', ['sensor.victron_modbus_battery_voltage', 'sensor.battery_voltage', 'sensor.cerbo_gx_battery_voltage'], ['battery_voltage', 'battery voltage', 'dc battery voltage', 'dc_battery_voltage', 'dc bus voltage', 'dc_bus_voltage'], ['starter', 'engine', 'auxiliary', 'pv', 'solar', 'panel', 'grid', 'shore', 'watchdog', 'line_1', 'line 1'], ['V', 'V DC'], true) | trim }}
+
+      - name: RV Battery current
+        unique_id: rv_battery_current
+        unit_of_measurement: A
+        device_class: current
+        state_class: measurement
+        icon: mdi:current-dc
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_battery_current', ['sensor.victron_modbus_battery_current', 'sensor.battery_current', 'sensor.cerbo_gx_battery_current'], ['battery_current', 'battery current', 'dc battery current', 'dc_battery_current', 'dc bus current', 'dc_bus_current'], ['starter', 'engine', 'auxiliary', 'pv', 'solar', 'grid', 'shore', 'watchdog', 'line_1', 'line 1'], ['A', 'A DC'], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_battery_current', ['sensor.victron_modbus_battery_current', 'sensor.battery_current', 'sensor.cerbo_gx_battery_current'], ['battery_current', 'battery current', 'dc battery current', 'dc_battery_current', 'dc bus current', 'dc_bus_current'], ['starter', 'engine', 'auxiliary', 'pv', 'solar', 'grid', 'shore', 'watchdog', 'line_1', 'line 1'], ['A', 'A DC'], true) | trim %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_battery_current', ['sensor.victron_modbus_battery_current', 'sensor.battery_current', 'sensor.cerbo_gx_battery_current'], ['battery_current', 'battery current', 'dc battery current', 'dc_battery_current', 'dc bus current', 'dc_bus_current'], ['starter', 'engine', 'auxiliary', 'pv', 'solar', 'grid', 'shore', 'watchdog', 'line_1', 'line 1'], ['A', 'A DC'], true) | trim }}
+
+      - name: RV Battery power
+        unique_id: rv_battery_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:battery-charging
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_battery_power', ['sensor.victron_modbus_battery_power', 'sensor.battery_power', 'sensor.cerbo_gx_battery_power'], ['battery_power', 'battery power'], ['starter', 'engine', 'auxiliary', 'pv', 'solar', 'grid', 'shore', 'watchdog', 'yield', 'voltage', 'current'], ['W'], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_battery_power', ['sensor.victron_modbus_battery_power', 'sensor.battery_power', 'sensor.cerbo_gx_battery_power'], ['battery_power', 'battery power'], ['starter', 'engine', 'auxiliary', 'pv', 'solar', 'grid', 'shore', 'watchdog', 'yield', 'voltage', 'current'], ['W'], true) | trim %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_battery_power', ['sensor.victron_modbus_battery_power', 'sensor.battery_power', 'sensor.cerbo_gx_battery_power'], ['battery_power', 'battery power'], ['starter', 'engine', 'auxiliary', 'pv', 'solar', 'grid', 'shore', 'watchdog', 'yield', 'voltage', 'current'], ['W'], true) | trim }}
+          sign: "Positive means the battery is charging. Negative means it is discharging."
+
+      - name: RV Battery state
+        unique_id: rv_battery_state
+        icon: mdi:battery-heart
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_battery_state', ['sensor.victron_modbus_battery_state', 'sensor.battery_state', 'sensor.cerbo_gx_battery_state'], ['battery_state', 'battery state'], ['starter', 'engine', 'auxiliary', 'of_charge', 'voltage', 'current', 'power', 'temperature'], [], false) | trim %}
+          {{ eid | length > 0 and states(eid) not in ['unknown', 'unavailable', 'none', ''] }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_battery_state', ['sensor.victron_modbus_battery_state', 'sensor.battery_state', 'sensor.cerbo_gx_battery_state'], ['battery_state', 'battery state'], ['starter', 'engine', 'auxiliary', 'of_charge', 'voltage', 'current', 'power', 'temperature'], [], false) | trim %}
+          {% set raw = states(eid) %}
+          {% if not eid or raw in ['unknown', 'unavailable', 'none', ''] %}
+            unknown
+          {% elif not is_number(raw) %}
+            {{ raw }}
+          {% elif raw | int == 0 %}
+            Idle
+          {% elif raw | int == 1 %}
+            Charging
+          {% elif raw | int == 2 %}
+            Discharging
+          {% else %}
+            State {{ raw | int }}
+          {% endif %}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_battery_state', ['sensor.victron_modbus_battery_state', 'sensor.battery_state', 'sensor.cerbo_gx_battery_state'], ['battery_state', 'battery state'], ['starter', 'engine', 'auxiliary', 'of_charge', 'voltage', 'current', 'power', 'temperature'], [], false) | trim }}
+
+      - name: RV Time to go
+        unique_id: rv_time_to_go
+        icon: mdi:timer-sand
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_time_to_go', ['sensor.victron_modbus_time_to_go', 'sensor.battery_time_to_go', 'sensor.time_to_go'], ['time_to_go', 'time to go', 'timetogo'], ['yesterday'], [], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_time_to_go', ['sensor.victron_modbus_time_to_go', 'sensor.battery_time_to_go', 'sensor.time_to_go'], ['time_to_go', 'time to go', 'timetogo'], ['yesterday'], [], true) | trim %}
+          {% if not eid or not is_number(states(eid)) %}
+            unknown
+          {% else %}
+            {% set raw = states(eid) | float %}
+            {% set unit = state_attr(eid, 'unit_of_measurement') | default('') | lower %}
+            {% if raw == 0 %}
+              Charging
+            {% else %}
+              {% if unit in ['s', 'sec', 'second', 'seconds'] %}
+                {% set seconds = raw %}
+              {% elif unit in ['min', 'minute', 'minutes'] %}
+                {% set seconds = raw * 60 %}
+              {% elif unit in ['h', 'hr', 'hour', 'hours'] %}
+                {% set seconds = raw * 3600 %}
+              {% elif raw > 48 %}
+                {% set seconds = raw %}
+              {% else %}
+                {% set seconds = raw * 3600 %}
+              {% endif %}
+              {% set hours = (seconds // 3600) | int %}
+              {% set minutes = ((seconds % 3600) // 60) | int %}
+              {% if hours > 0 %}
+                {{ hours }} h {{ minutes }} min
+              {% else %}
+                {{ minutes }} min
+              {% endif %}
+            {% endif %}
+          {% endif %}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_time_to_go', ['sensor.victron_modbus_time_to_go', 'sensor.battery_time_to_go', 'sensor.time_to_go'], ['time_to_go', 'time to go', 'timetogo'], ['yesterday'], [], true) | trim }}
+
+      - name: RV Solar power
+        unique_id: rv_solar_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:solar-power
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_solar_power', ['sensor.victron_modbus_solar_power', 'sensor.pv_power', 'sensor.solar_power'], ['pv_power', 'solar_power', 'pv power', 'solar power', 'dc_pv', 'total pv'], ['yield', 'daily', 'today', 'energy', 'voltage', 'current', 'forecast', 'watchdog'], ['W'], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_solar_power', ['sensor.victron_modbus_solar_power', 'sensor.pv_power', 'sensor.solar_power'], ['pv_power', 'solar_power', 'pv power', 'solar power', 'dc_pv', 'total pv'], ['yield', 'daily', 'today', 'energy', 'voltage', 'current', 'forecast', 'watchdog'], ['W'], true) | trim %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_solar_power', ['sensor.victron_modbus_solar_power', 'sensor.pv_power', 'sensor.solar_power'], ['pv_power', 'solar_power', 'pv power', 'solar power', 'dc_pv', 'total pv'], ['yield', 'daily', 'today', 'energy', 'voltage', 'current', 'forecast', 'watchdog'], ['W'], true) | trim }}
+
+      - name: RV Solar today
+        unique_id: rv_solar_today
+        # kWh for the day, not a lifetime meter. No energy device class,
+        # so a midnight reset is just a new number on the tile.
+        unit_of_measurement: kWh
+        state_class: measurement
+        icon: mdi:solar-power-variant
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_solar_today', ['sensor.victron_modbus_solar_today', 'sensor.pv_yield_today', 'sensor.solar_yield_today'], ['yield today', 'yield_today', 'pv_yield', 'solar_yield'], ['yesterday', 'total', 'forecast', 'user_yield'], ['kWh', 'Wh'], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_solar_today', ['sensor.victron_modbus_solar_today', 'sensor.pv_yield_today', 'sensor.solar_yield_today'], ['yield today', 'yield_today', 'pv_yield', 'solar_yield'], ['yesterday', 'total', 'forecast', 'user_yield'], ['kWh', 'Wh'], true) | trim %}
+          {% if not eid or not is_number(states(eid)) %}
+            unknown
+          {% elif state_attr(eid, 'unit_of_measurement') == 'Wh' %}
+            {{ (states(eid) | float / 1000) | round(2) }}
+          {% else %}
+            {{ states(eid) | float | round(2) }}
+          {% endif %}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_solar_today', ['sensor.victron_modbus_solar_today', 'sensor.pv_yield_today', 'sensor.solar_yield_today'], ['yield today', 'yield_today', 'pv_yield', 'solar_yield'], ['yesterday', 'total', 'forecast', 'user_yield'], ['kWh', 'Wh'], true) | trim }}
+
+      - name: RV Shore power
+        unique_id: rv_shore_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:transmission-tower
+        availability: >
+          {% from 'rv_source.jinja' import sum_matching with context %}
+          {% set manual = states('input_text.rv_pick_shore_power') | trim %}
+          {% set summed = sum_matching(['grid_l1', 'grid_l2', 'grid power', 'shore_power', 'shore power', 'ac_grid', 'grid_power', 'input power', 'input_power', 'ac input power'], ['battery', 'solar', 'pv', 'watchdog', 'hughes', 'consumption', 'modbus_ac', 'load'], ['W']) | trim %}
+          {{ (manual not in ['', 'unknown', 'unavailable', 'none'] and is_number(states(manual))) or is_number(states('sensor.victron_modbus_grid_l1')) or is_number(summed) }}
+        state: >
+          {% from 'rv_source.jinja' import sum_matching with context %}
+          {% set manual = states('input_text.rv_pick_shore_power') | trim %}
+          {% if manual not in ['', 'unknown', 'unavailable', 'none'] and is_number(states(manual)) %}
+            {{ states(manual) | float | round(0) }}
+          {% elif is_number(states('sensor.victron_modbus_grid_l1')) %}
+            {% set l2 = states('sensor.victron_modbus_grid_l2') | float(0) if is_number(states('sensor.victron_modbus_grid_l2')) else 0 %}
+            {{ (states('sensor.victron_modbus_grid_l1') | float + l2) | round(0) }}
+          {% else %}
+            {% set summed = sum_matching(['grid_l1', 'grid_l2', 'grid power', 'shore_power', 'shore power', 'ac_grid', 'grid_power', 'input power', 'input_power', 'ac input power'], ['battery', 'solar', 'pv', 'watchdog', 'hughes', 'consumption', 'modbus_ac', 'load'], ['W']) | trim %}
+            {{ summed | float | round(0) if is_number(summed) else 'unknown' }}
+          {% endif %}
+        attributes:
+          source: "Victron shore or grid power. The Hughes Watchdog is a separate reading at the pedestal."
+
+      - name: RV AC source
+        unique_id: rv_ac_source
+        icon: mdi:power-plug
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_ac_source', ['sensor.victron_modbus_active_input', 'sensor.active_input_source', 'sensor.ac_input_source'], ['active_input', 'active input', 'ac_source', 'input_source', 'active_in_source'], ['voltage', 'current', 'power', 'frequency', 'limit', 'energy'], [], false) | trim %}
+          {{ eid | length > 0 and states(eid) not in ['unknown', 'unavailable', 'none', ''] }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_ac_source', ['sensor.victron_modbus_active_input', 'sensor.active_input_source', 'sensor.ac_input_source'], ['active_input', 'active input', 'ac_source', 'input_source', 'active_in_source'], ['voltage', 'current', 'power', 'frequency', 'limit', 'energy'], [], false) | trim %}
+          {% set raw = states(eid) %}
+          {% if not eid or raw in ['unknown', 'unavailable', 'none', ''] %}
+            unknown
+          {% elif not is_number(raw) %}
+            {{ raw }}
+          {% elif raw | int == 0 %}
+            Connected
+          {% elif raw | int == 1 %}
+            Grid
+          {% elif raw | int == 3 %}
+            Shore
+          {% elif raw | int == 240 %}
+            Not connected
+          {% else %}
+            Input {{ raw | int }}
+          {% endif %}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_ac_source', ['sensor.victron_modbus_active_input', 'sensor.active_input_source', 'sensor.ac_input_source'], ['active_input', 'active input', 'ac_source', 'input_source', 'active_in_source'], ['voltage', 'current', 'power', 'frequency', 'limit', 'energy'], [], false) | trim }}
+
+      - name: RV AC load
+        unique_id: rv_ac_load
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:home-lightning-bolt
+        availability: >
+          {% from 'rv_source.jinja' import sum_matching with context %}
+          {% set manual = states('input_text.rv_pick_ac_load') | trim %}
+          {% set summed = sum_matching(['ac_consumption', 'ac_load', 'ac load', 'consumption_l1', 'consumption_l2'], ['battery', 'solar', 'pv', 'grid', 'shore', 'watchdog', 'hughes', 'dc_'], ['W']) | trim %}
+          {{ (manual not in ['', 'unknown', 'unavailable', 'none'] and is_number(states(manual))) or is_number(states('sensor.victron_modbus_ac_load_l1')) or is_number(summed) }}
+        state: >
+          {% from 'rv_source.jinja' import sum_matching with context %}
+          {% set manual = states('input_text.rv_pick_ac_load') | trim %}
+          {% if manual not in ['', 'unknown', 'unavailable', 'none'] and is_number(states(manual)) %}
+            {{ states(manual) | float | round(0) }}
+          {% elif is_number(states('sensor.victron_modbus_ac_load_l1')) %}
+            {% set l2 = states('sensor.victron_modbus_ac_load_l2') | float(0) if is_number(states('sensor.victron_modbus_ac_load_l2')) else 0 %}
+            {{ (states('sensor.victron_modbus_ac_load_l1') | float + l2) | round(0) }}
+          {% else %}
+            {% set summed = sum_matching(['ac_consumption', 'ac_load', 'ac load', 'consumption_l1', 'consumption_l2'], ['battery', 'solar', 'pv', 'grid', 'shore', 'watchdog', 'hughes', 'dc_'], ['W']) | trim %}
+            {{ summed | float | round(0) if is_number(summed) else 'unknown' }}
+          {% endif %}
+
+      - name: RV DC load
+        unique_id: rv_dc_load
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:car-battery
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_dc_load', ['sensor.victron_modbus_dc_load', 'sensor.dc_system_power', 'sensor.dc_load'], ['dc_system_power', 'dc system power', 'dc_load', 'dc load', 'dc_power', 'dc consumption', 'dc_consumption'], ['solar', 'pv', 'watchdog', 'ac_consumption'], ['W'], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_dc_load', ['sensor.victron_modbus_dc_load', 'sensor.dc_system_power', 'sensor.dc_load'], ['dc_system_power', 'dc system power', 'dc_load', 'dc load', 'dc_power', 'dc consumption', 'dc_consumption'], ['solar', 'pv', 'watchdog', 'ac_consumption'], ['W'], true) | trim %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_dc_load', ['sensor.victron_modbus_dc_load', 'sensor.dc_system_power', 'sensor.dc_load'], ['dc_system_power', 'dc system power', 'dc_load', 'dc load', 'dc_power', 'dc consumption', 'dc_consumption'], ['solar', 'pv', 'watchdog', 'ac_consumption'], ['W'], true) | trim }}
+
+      - name: RV Inverter state
+        unique_id: rv_inverter_state
+        icon: mdi:sine-wave
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_inverter_state', ['sensor.victron_modbus_inverter_state', 'sensor.vebus_state', 'sensor.inverter_state'], ['inverter_state', 'inverter state', 'vebus_state', 'vebus state', 've.bus', 'multiplus', 'quattro'], ['power', 'voltage', 'current', 'energy', 'temperature', 'frequency', 'solar', 'pv', 'mppt', 'yield'], [], false) | trim %}
+          {{ eid | length > 0 and states(eid) not in ['unknown', 'unavailable', 'none', ''] }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_inverter_state', ['sensor.victron_modbus_inverter_state', 'sensor.vebus_state', 'sensor.inverter_state'], ['inverter_state', 'inverter state', 'vebus_state', 'vebus state', 've.bus', 'multiplus', 'quattro'], ['power', 'voltage', 'current', 'energy', 'temperature', 'frequency', 'solar', 'pv', 'mppt', 'yield'], [], false) | trim %}
+          {% set raw = states(eid) %}
+          {% if not eid or raw in ['unknown', 'unavailable', 'none', ''] %}
+            unknown
+          {% elif not is_number(raw) %}
+            {{ raw }}
+          {% else %}
+            {% set names = {0: 'Off', 1: 'Low power', 2: 'Fault', 3: 'Bulk', 4: 'Absorption', 5: 'Float', 6: 'Storage', 7: 'Equalize', 8: 'Passthru', 9: 'Inverting', 10: 'Power assist', 11: 'Power supply', 244: 'Sustain', 252: 'External control'} %}
+            {{ names.get(raw | int, 'State ' ~ (raw | int)) }}
+          {% endif %}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_inverter_state', ['sensor.victron_modbus_inverter_state', 'sensor.vebus_state', 'sensor.inverter_state'], ['inverter_state', 'inverter state', 'vebus_state', 'vebus state', 've.bus', 'multiplus', 'quattro'], ['power', 'voltage', 'current', 'energy', 'temperature', 'frequency', 'solar', 'pv', 'mppt', 'yield'], [], false) | trim }}
+
+      - name: RV Watchdog voltage
+        unique_id: rv_watchdog_voltage
+        unit_of_measurement: V
+        device_class: voltage
+        state_class: measurement
+        icon: mdi:flash
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_watchdog_voltage', ['sensor.power_watchdog_line_1_voltage', 'sensor.hughes_power_watchdog_line_1_voltage', 'sensor.line_1_voltage'], ['line_1_voltage', 'line 1 voltage', 'watchdog', 'hughes', 'power_watchdog'], ['victron', 'cerbo', 'multiplus', 'quattro', 'vebus', 'battery', 'solar', 'pv', 'temperature', 'current', 'frequency', 'energy', 'error'], ['V', 'V AC'], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_watchdog_voltage', ['sensor.power_watchdog_line_1_voltage', 'sensor.hughes_power_watchdog_line_1_voltage', 'sensor.line_1_voltage'], ['line_1_voltage', 'line 1 voltage', 'watchdog', 'hughes', 'power_watchdog'], ['victron', 'cerbo', 'multiplus', 'quattro', 'vebus', 'battery', 'solar', 'pv', 'temperature', 'current', 'frequency', 'energy', 'error'], ['V', 'V AC'], true) | trim %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_watchdog_voltage', ['sensor.power_watchdog_line_1_voltage', 'sensor.hughes_power_watchdog_line_1_voltage', 'sensor.line_1_voltage'], ['line_1_voltage', 'line 1 voltage', 'watchdog', 'hughes', 'power_watchdog'], ['victron', 'cerbo', 'multiplus', 'quattro', 'vebus', 'battery', 'solar', 'pv', 'temperature', 'current', 'frequency', 'energy', 'error'], ['V', 'V AC'], true) | trim }}
+
+      - name: RV Watchdog current
+        unique_id: rv_watchdog_current
+        unit_of_measurement: A
+        device_class: current
+        state_class: measurement
+        icon: mdi:current-ac
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_watchdog_current', ['sensor.power_watchdog_line_1_current', 'sensor.hughes_power_watchdog_line_1_current', 'sensor.line_1_current'], ['line_1_current', 'line 1 current', 'watchdog', 'hughes', 'power_watchdog'], ['victron', 'cerbo', 'multiplus', 'quattro', 'vebus', 'battery', 'solar', 'pv', 'temperature', 'voltage', 'frequency', 'energy', 'error'], ['A', 'A AC'], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_watchdog_current', ['sensor.power_watchdog_line_1_current', 'sensor.hughes_power_watchdog_line_1_current', 'sensor.line_1_current'], ['line_1_current', 'line 1 current', 'watchdog', 'hughes', 'power_watchdog'], ['victron', 'cerbo', 'multiplus', 'quattro', 'vebus', 'battery', 'solar', 'pv', 'temperature', 'voltage', 'frequency', 'energy', 'error'], ['A', 'A AC'], true) | trim %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_watchdog_current', ['sensor.power_watchdog_line_1_current', 'sensor.hughes_power_watchdog_line_1_current', 'sensor.line_1_current'], ['line_1_current', 'line 1 current', 'watchdog', 'hughes', 'power_watchdog'], ['victron', 'cerbo', 'multiplus', 'quattro', 'vebus', 'battery', 'solar', 'pv', 'temperature', 'voltage', 'frequency', 'energy', 'error'], ['A', 'A AC'], true) | trim }}
+
+      - name: RV Watchdog power
+        unique_id: rv_watchdog_power
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        icon: mdi:flash
+        availability: >
+          {% from 'rv_source.jinja' import sum_matching with context %}
+          {% set manual = states('input_text.rv_pick_watchdog_power') | trim %}
+          {% set summed = sum_matching(['line_1_power', 'line_2_power', 'line 1 power', 'line 2 power', 'combined_power', 'total_combined', 'watchdog', 'hughes', 'power_watchdog'], ['victron', 'cerbo', 'battery', 'solar', 'pv', 'voltage', 'current', 'energy', 'error', 'frequency'], ['W']) | trim %}
+          {{ (manual not in ['', 'unknown', 'unavailable', 'none'] and is_number(states(manual))) or is_number(summed) }}
+        state: >
+          {% from 'rv_source.jinja' import sum_matching with context %}
+          {% set manual = states('input_text.rv_pick_watchdog_power') | trim %}
+          {% if manual not in ['', 'unknown', 'unavailable', 'none'] and is_number(states(manual)) %}
+            {{ states(manual) | float | round(0) }}
+          {% else %}
+            {% set summed = sum_matching(['line_1_power', 'line_2_power', 'line 1 power', 'line 2 power', 'combined_power', 'total_combined', 'watchdog', 'hughes', 'power_watchdog'], ['victron', 'cerbo', 'battery', 'solar', 'pv', 'voltage', 'current', 'energy', 'error', 'frequency'], ['W']) | trim %}
+            {{ summed | float | round(0) if is_number(summed) else 'unknown' }}
+          {% endif %}
+
+      - name: RV Watchdog error code
+        unique_id: rv_watchdog_error_code
+        icon: mdi:alert
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_watchdog_error_code', ['sensor.power_watchdog_error_code', 'sensor.hughes_power_watchdog_error_code'], ['error_code', 'error code'], ['description', 'history', 'text', 'victron', 'cerbo'], [], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_watchdog_error_code', ['sensor.power_watchdog_error_code', 'sensor.hughes_power_watchdog_error_code'], ['error_code', 'error code'], ['description', 'history', 'text', 'victron', 'cerbo'], [], true) | trim %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_watchdog_error_code', ['sensor.power_watchdog_error_code', 'sensor.hughes_power_watchdog_error_code'], ['error_code', 'error code'], ['description', 'history', 'text', 'victron', 'cerbo'], [], true) | trim }}
+
+      - name: RV Watchdog error
+        unique_id: rv_watchdog_error
+        icon: mdi:alert-circle
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_watchdog_error', ['sensor.power_watchdog_error_description', 'sensor.hughes_power_watchdog_error_description', 'sensor.error_description'], ['error_description', 'error description', 'error_text'], ['history', 'victron', 'cerbo'], [], false) | trim %}
+          {{ eid | length > 0 and states(eid) not in ['unknown', 'unavailable', 'none', ''] }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_watchdog_error', ['sensor.power_watchdog_error_description', 'sensor.hughes_power_watchdog_error_description', 'sensor.error_description'], ['error_description', 'error description', 'error_text'], ['history', 'victron', 'cerbo'], [], false) | trim %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_watchdog_error', ['sensor.power_watchdog_error_description', 'sensor.hughes_power_watchdog_error_description', 'sensor.error_description'], ['error_description', 'error description', 'error_text'], ['history', 'victron', 'cerbo'], [], false) | trim }}
+
+      - name: RV Watchdog status
+        unique_id: rv_watchdog_status
+        icon: mdi:shield-check
+        availability: >
+          {{ is_number(states('sensor.rv_watchdog_voltage')) or is_number(states('sensor.rv_watchdog_error_code')) }}
+        state: >
+          {% set volts = states('sensor.rv_watchdog_voltage') %}
+          {% set code = states('sensor.rv_watchdog_error_code') %}
+          {% set text = states('sensor.rv_watchdog_error') %}
+          {% set minimum = states('input_number.rv_shore_min_volts') | float(100) %}
+          {% if is_number(code) and code | float != 0 %}
+            Fault{% if text not in ['unknown', 'unavailable', 'none', ''] %} — {{ text }}{% endif %}
+          {% elif is_number(volts) and volts | float < minimum %}
+            No shore power
+          {% elif is_number(volts) %}
+            Shore power OK
+          {% else %}
+            unknown
+          {% endif %}
+
+      - name: RV Shore voltage
+        unique_id: rv_shore_voltage
+        unit_of_measurement: V
+        device_class: voltage
+        state_class: measurement
+        icon: mdi:sine-wave
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_shore_voltage', ['sensor.victron_modbus_ac_voltage'], ['input voltage', 'input_voltage', 'grid voltage', 'grid_voltage', 'grid_meter_voltage', 'ac input voltage'], ['battery', 'dc', 'solar', 'pv', 'watchdog', 'hughes', 'output', 'starter', 'temperature', 'frequency', 'current', 'power'], ['V', 'V AC'], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_shore_voltage', ['sensor.victron_modbus_ac_voltage'], ['input voltage', 'input_voltage', 'grid voltage', 'grid_voltage', 'grid_meter_voltage', 'ac input voltage'], ['battery', 'dc', 'solar', 'pv', 'watchdog', 'hughes', 'output', 'starter', 'temperature', 'frequency', 'current', 'power'], ['V', 'V AC'], true) | trim %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_shore_voltage', ['sensor.victron_modbus_ac_voltage'], ['input voltage', 'input_voltage', 'grid voltage', 'grid_voltage', 'grid_meter_voltage', 'ac input voltage'], ['battery', 'dc', 'solar', 'pv', 'watchdog', 'hughes', 'output', 'starter', 'temperature', 'frequency', 'current', 'power'], ['V', 'V AC'], true) | trim }}
+          where: "Cerbo, at the inverter input. The Watchdog reading is at the shore cord."
+
+      - name: RV Shore current
+        unique_id: rv_shore_current
+        unit_of_measurement: A
+        device_class: current
+        state_class: measurement
+        icon: mdi:current-ac
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_shore_current', [], ['input current', 'input_current', 'grid current', 'grid_current', 'grid_meter_current', 'ac input current'], ['battery', 'dc', 'solar', 'pv', 'watchdog', 'hughes', 'output', 'starter', 'charge', 'setpoint', 'limit', 'temperature'], ['A', 'A AC'], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_shore_current', [], ['input current', 'input_current', 'grid current', 'grid_current', 'grid_meter_current', 'ac input current'], ['battery', 'dc', 'solar', 'pv', 'watchdog', 'hughes', 'output', 'starter', 'charge', 'setpoint', 'limit', 'temperature'], ['A', 'A AC'], true) | trim %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_shore_current', [], ['input current', 'input_current', 'grid current', 'grid_current', 'grid_meter_current', 'ac input current'], ['battery', 'dc', 'solar', 'pv', 'watchdog', 'hughes', 'output', 'starter', 'charge', 'setpoint', 'limit', 'temperature'], ['A', 'A AC'], true) | trim }}
+          where: "Cerbo, at the inverter input."
+
+      - name: RV Shore frequency
+        unique_id: rv_shore_frequency
+        unit_of_measurement: Hz
+        device_class: frequency
+        state_class: measurement
+        icon: mdi:sine-wave
+        availability: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_shore_frequency', [], ['input frequency', 'input_frequency', 'grid frequency', 'grid_frequency', '_frequency'], ['output', 'battery', 'watchdog', 'hughes', 'solar', 'pv', 'dc', 'temperature'], ['Hz'], true) | trim %}
+          {{ eid | length > 0 and is_number(states(eid)) }}
+        state: >
+          {% from 'rv_source.jinja' import best_entity with context %}
+          {% set eid = best_entity('input_text.rv_pick_shore_frequency', [], ['input frequency', 'input_frequency', 'grid frequency', 'grid_frequency', '_frequency'], ['output', 'battery', 'watchdog', 'hughes', 'solar', 'pv', 'dc', 'temperature'], ['Hz'], true) | trim %}
+          {{ states(eid) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import best_entity with context %}
+            {{ best_entity('input_text.rv_pick_shore_frequency', [], ['input frequency', 'input_frequency', 'grid frequency', 'grid_frequency', '_frequency'], ['output', 'battery', 'watchdog', 'hughes', 'solar', 'pv', 'dc', 'temperature'], ['Hz'], true) | trim }}
+          where: "Cerbo, at the inverter input."
+
+      - name: RV Inverter mode
+        unique_id: rv_inverter_mode
+        icon: mdi:toggle-switch
+        availability: >
+          {% from 'rv_source.jinja' import inverter_mode_entity with context %}
+          {% set eid = inverter_mode_entity() | trim %}
+          {{ eid | length > 0 and states(eid) not in ['unknown', 'unavailable', 'none', ''] }}
+        state: >
+          {% from 'rv_source.jinja' import inverter_mode_entity with context %}
+          {% set eid = inverter_mode_entity() | trim %}
+          {% set raw = states(eid) %}
+          {% set names = {'on': 'On', 'off': 'Off', 'charger_only': 'Charger only', 'inverter_only': 'Inverter only', 'passthrough': 'Passthrough'} %}
+          {{ names.get(raw, raw) if eid else 'unknown' }}
+        attributes:
+          source: >
+            {% from 'rv_source.jinja' import inverter_mode_entity with context %}
+            {{ inverter_mode_entity() | trim }}
+          meaning: "This is the switch. On, Off, Charger only, or Inverter only. It is not the charge stage."
+
+  - binary_sensor:
+      - name: RV Shore connected
+        unique_id: rv_shore_connected
+        device_class: power
+        icon: mdi:power-plug
+        availability: >
+          {% set source = states('sensor.rv_ac_source') | lower %}
+          {{ source not in ['unknown', 'unavailable', 'none', ''] or is_number(states('sensor.rv_watchdog_voltage')) }}
+        state: >
+          {% set source = states('sensor.rv_ac_source') | lower %}
+          {% set volts = states('sensor.rv_watchdog_voltage') %}
+          {% set minimum = states('input_number.rv_shore_min_volts') | float(100) %}
+          {% set victron_on = 'shore' in source or 'grid' in source or source == 'connected' %}
+          {% set victron_off = 'not connected' in source or source in ['disconnected', 'off'] %}
+          {% set dog_on = is_number(volts) and volts | float >= minimum %}
+          {% set dog_off = is_number(volts) and volts | float < minimum %}
+          {{ 'on' if victron_on or dog_on else 'off' if victron_off or dog_off else 'off' }}

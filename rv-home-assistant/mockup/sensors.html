@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brinkley sensors</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --card: #1c2330;
+    --line: #2c3648;
+    --text: #e8eef7;
+    --muted: #9aa8bd;
+    --blue: #8eb4ff;
+    --amber: #f0b429;
+    --ok: #3dd68c;
+    --teal: #5ec8c5;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 1280px;
+    height: 800px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  .page { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; height: 800px; }
+  .nav { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .nav button {
+    height: 72px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 600;
+  }
+  .alarm {
+    min-height: 96px;
+    border-radius: 18px;
+    background: #6e1414;
+    border: 3px solid #ff5c5c;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 22px;
+  }
+  .alarm .mark { font-size: 36px; }
+  .alarm h1 { margin: 0; font-size: 32px; font-weight: 750; color: #ffe8e8; }
+  .alarm p { margin: 2px 0 0; font-size: 18px; color: #ffd0d0; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile {
+    min-height: 96px;
+    border-radius: 18px;
+    background: var(--card);
+    border: 2px solid #1f6b45;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tile.wet {
+    background: #6e1414;
+    border: 3px solid #ff5c5c;
+  }
+  .tile .name { font-size: 22px; font-weight: 700; }
+  .tile .state { font-size: 18px; color: #b8f5d4; font-weight: 700; }
+  .tile.wet .name { color: #ffe8e8; font-size: 26px; }
+  .tile.wet .state { color: #ffb4b4; font-size: 22px; }
+  .section { color: var(--muted); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .alerts { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .alert {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    min-height: 72px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 17px;
+    font-weight: 650;
+  }
+  .switch { width: 52px; height: 30px; border-radius: 15px; background: #3a4458; position: relative; }
+  .switch.on { background: #3dd68c; }
+  .switch i {
+    position: absolute; top: 3px; left: 3px; width: 24px; height: 24px;
+    border-radius: 50%; background: white;
+  }
+  .switch.on i { left: 25px; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="nav">
+      <button>Home</button>
+      <button>Power</button>
+      <button>Lights</button>
+      <button>Cameras</button>
+      <button>Water</button>
+      <button>Sensors</button>
+    </div>
+    <div class="alarm">
+      <div class="mark">!</div>
+      <div>
+        <h1>Water leak</h1>
+        <p>Bathroom</p>
+      </div>
+    </div>
+    <div class="section">Leak sensors</div>
+    <div class="grid">
+      <div class="tile"><div class="name">Kitchen</div><div class="state">Dry</div></div>
+      <div class="tile wet"><div class="name">Bathroom</div><div class="state">LEAK</div></div>
+      <div class="tile"><div class="name">Water heater bay</div><div class="state">Dry</div></div>
+      <div class="tile"><div class="name">Kitchen sink</div><div class="state">Dry</div></div>
+    </div>
+    <div class="section">Alerts</div>
+    <div class="alerts">
+      <div class="alert">Water leak alert <span class="switch on"><i></i></span></div>
+      <div class="alert">Low battery <span class="switch"><i></i></span></div>
+      <div class="alert">Shore power lost <span class="switch"><i></i></span></div>
+      <div class="alert">Watchdog fault <span class="switch"><i></i></span></div>
+      <div class="alert">Waste tank full <span class="switch"><i></i></span></div>
+      <div class="alert">Freeze warning <span class="switch"><i></i></span></div>
+    </div>
+  </div>
+</body>
+</html>

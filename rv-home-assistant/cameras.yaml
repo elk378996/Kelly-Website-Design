@@ -1,0 +1,44 @@
+# The only camera list. Add a camera by copying one block under cameras.
+# Restart Home Assistant after a change.
+#
+# username and password are the Camera Account from the Tapo app
+# (the camera's Advanced Settings → Camera Account). That is not the
+# email login for the Tapo app. Use the same account on every camera.
+# The values live in secrets.yaml. This file only points at them.
+# Copy secrets.yaml.example to secrets.yaml on the mini PC and replace
+# the camera-account placeholders. Do not commit secrets.yaml.
+#
+# The wall plays stream2, the smaller picture, so the tablet can show
+# several cameras at once. Opening a camera plays stream1, the large one.
+# About 8 live tiles is the comfortable limit on a wall tablet.
+#
+# host is that camera's address on the coach network. camera-1.local is
+# a placeholder. Use a reserved address, and keep the real one in this
+# file only on the mini PC if you do not want it public. A hostname is
+# enough when the router provides one.
+
+username: !secret tapo_camera_username
+password: !secret tapo_camera_password
+cameras: []
+# - name: Kitchen
+#   host: camera-1.local
+#   talk: true
+#   siren: true
+#   privacy: true
+#   ptz: false
+# - name: Porch
+#   host: camera-2.local
+#   talk: false
+#   siren: true
+#   privacy: true
+#   ptz: true
+# A dual-lens camera can name the streams. Wide lens is stream1 and stream2.
+# Telephoto is stream6 and stream7. Leave main and sub out for a normal camera.
+# - name: Door wide
+#   host: camera-3.local
+#   main: stream1
+#   sub: stream2
+#   talk: true
+#   siren: true
+#   privacy: true
+#   ptz: true

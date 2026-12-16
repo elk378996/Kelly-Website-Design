@@ -1,0 +1,103 @@
+# Install order for the Brinkley tablet.
+# Home Assistant 2026.11 and newer calls this the Marketplace.
+# It is the same library people still call HACS.
+# Update Home Assistant before you add any of these.
+# Install one, let it finish, then the next.
+# Full click-by-click steps are in docs/INSTALL.md.
+
+order:
+  - step: 1
+    name: Mushroom
+    kind: dashboard-card
+    repository: https://github.com/piitaya/lovelace-mushroom
+    required: true
+    why: Large touch cards used on every page.
+
+  - step: 2
+    name: Power Flow Card Plus
+    kind: dashboard-card
+    repository: https://github.com/flixlix/power-flow-card-plus
+    required: true
+    why: The picture of solar, battery, shore, and AC loads.
+
+  - step: 3
+    name: card-mod
+    kind: dashboard-card
+    repository: https://github.com/thomasloven/lovelace-card-mod
+    required: true
+    why: The red leak banner and the red leak tiles.
+
+  - step: 4
+    name: auto-entities
+    kind: dashboard-card
+    repository: https://github.com/thomasloven/lovelace-auto-entities
+    required: true
+    why: Lights, plugs, cameras, and leak tiles fill in as devices are added.
+
+  - step: 5
+    name: mini-graph-card
+    kind: dashboard-card
+    repository: https://github.com/kalkih/mini-graph-card
+    required: true
+    why: The 24-hour battery charge graph on the Power page.
+
+  - step: 6
+    name: kiosk-mode
+    kind: dashboard-card
+    repository: https://github.com/NemesisRE/kiosk-mode
+    required: true
+    why: Hides the Home Assistant menus when the tablet opens the ?kiosk address.
+
+  - step: 7
+    name: OneControl
+    kind: integration
+    repository: https://github.com/phurth/ha-onecontrol
+    required: true
+    why: >
+      Phase 1 coach lights, tanks, pump, water heater, and climate,
+      over Bluetooth from the Beelink. Leave cover control off.
+
+  - step: 8
+    name: Hughes Power Watchdog
+    kind: integration
+    repository: https://github.com/john-k-mcdowell/My-Hughes-Power-Watchdog
+    required: true
+    why: >
+      Pedestal volts, amps, watts, and fault text over Bluetooth.
+      Install this one. Do not also install a second Watchdog integration.
+
+optional:
+  - name: Tapo Cameras Control
+    repository: https://github.com/JurajNyiri/HomeAssistant-Tapo-Control
+    when: >
+      Do not install this for the tablet wall. Cameras are the list in
+      cameras.yaml, played through built-in go2rtc. Do not use this for
+      plugs, bulbs, or the T300 leak sensors.
+
+  - name: Victron VRM API
+    repository: https://github.com/jayjojayson/hass-victron-vrm-api
+    when: >
+      Only if the Cerbo is unreachable on the coach network. Local MQTT
+      is the one to use first. Modbus is the next fallback.
+
+  - name: Peplink Router
+    repository: https://github.com/chicagoandy/ha-peplink-router
+    when: Later, if you want the router on the tablet. See docs/ADDING-DEVICES.md.
+
+do_not_install:
+  - A second Tapo or Kasa integration for plugs and bulbs. The built-in TP-Link integration is the one.
+  - manos/HomeAssistant-Lippert-OneControl-Integration. That one expects an older Wi-Fi gateway at a fixed router address. Brinkley Connect on this coach is the Bluetooth panel.
+  - jdaleo23/ha-power-watchdog or phurth/ha-hughes if Hughes Power Watchdog from the list above is already installed. One Watchdog integration only.
+  - Any card or button for slides, awnings, or jacks.
+
+built_in_no_download:
+  - name: Victron GX
+    why: Cerbo MQTT. Added in Home Assistant 2026.5. This is the live power path.
+  - name: TP-Link Smart Home
+    why: Tapo plugs, bulbs, and, when the hub allows it, T300 leak sensors.
+  - name: Bluetooth
+    why: Already on. Used by OneControl, the Watchdog, and Mopeka.
+  - name: Mopeka
+    why: Propane, later. Includes Lippert BottleCheck.
+  - name: Starlink
+    why: Dish status, later, when the dish can be reached on the local network.

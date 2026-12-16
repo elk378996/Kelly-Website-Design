@@ -1,0 +1,39 @@
+# Secrets and local environment
+secrets.yaml
+**/secrets.yaml
+**/.env
+**/.env.*
+!**/.env.example
+!**/**/.env.example
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Home Assistant runtime
+.storage/
+.cloud/
+.HA_VERSION
+home-assistant.log*
+home-assistant_v2.db*
+deps/
+tts/
+.esphome/
+*.pyc
+__pycache__/
+
+# Node / Daybook
+node_modules/
+.next/
+.data/
+*.log
+playwright-report/
+test-results/
+tsconfig.tsbuildinfo
+coverage/
+private-import/
+*.import.json
+*.import.csv
+
+# OS
+.DS_Store

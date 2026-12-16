@@ -1,0 +1,223 @@
+# OPTIONAL Modbus fallback. Home Assistant does not load this file
+# from optional/. Current Home Assistant reads every YAML file under
+# packages/, including files in folders inside it, so this file stays
+# outside packages until you want it.
+#
+# Turn it on only if the built-in Victron GX integration cannot see the Cerbo:
+#   1. On the Beelink, copy secrets.yaml.example to secrets.yaml if you
+#      have not already, and set victron_host to the Cerbo's IP address.
+#   2. Copy this file to packages/victron_modbus.yaml
+#   3. Restart Home Assistant.
+#
+# On the Cerbo, turn Modbus on and leave it read-only:
+#   Settings → Integrations → Modbus TCP Server → Enable
+#   Access permissions: Read only
+#   Older menus call this Settings → Services → Modbus TCP.
+#
+# Registers below are the system block, unit id 100, from Victron's
+# CCGX Modbus TCP register list (rev 3.71). Unit id 100 is the whole
+# coach, not one device. Victron's "scale" column is a divisor.
+# Home Assistant's scale multiplies, so a Victron scale of 10 is 0.1 here,
+# and a Victron scale of 0.01 (time to go) is 100 here.
+#
+# Daily solar yield and the inverter/charger state live on other unit ids.
+# Those ids are different on every coach. Read them on the Cerbo under
+# Modbus TCP Server → Available services, then uncomment the examples
+# at the bottom and replace the unit id. Do not guess.
+
+modbus:
+  - name: victron
+    type: tcp
+    host: !secret victron_host
+    port: 502
+    timeout: 5
+    delay: 0
+    sensors:
+      - name: Victron Modbus battery voltage
+        unique_id: victron_modbus_battery_voltage
+        device_address: 100
+        address: 840
+        input_type: holding
+        data_type: uint16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: V
+        device_class: voltage
+        state_class: measurement
+        scan_interval: 10
+
+      - name: Victron Modbus battery current
+        unique_id: victron_modbus_battery_current
+        device_address: 100
+        address: 841
+        input_type: holding
+        data_type: int16
+        scale: 0.1
+        precision: 1
+        unit_of_measurement: A
+        device_class: current
+        state_class: measurement
+        scan_interval: 10
+
+      - name: Victron Modbus battery power
+        unique_id: victron_modbus_battery_power
+        device_address: 100
+        address: 842
+        input_type: holding
+        data_type: int16
+        scale: 1
+        precision: 0
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        scan_interval: 10
+
+      - name: Victron Modbus battery SOC
+        unique_id: victron_modbus_battery_soc
+        device_address: 100
+        address: 843
+        input_type: holding
+        data_type: uint16
+        scale: 1
+        precision: 0
+        unit_of_measurement: "%"
+        device_class: battery
+        state_class: measurement
+        scan_interval: 10
+
+      - name: Victron Modbus battery state
+        unique_id: victron_modbus_battery_state
+        device_address: 100
+        address: 844
+        input_type: holding
+        data_type: uint16
+        scale: 1
+        precision: 0
+        scan_interval: 10
+
+      # Raw seconds. 0 means the battery is charging, not "empty now".
+      - name: Victron Modbus time to go
+        unique_id: victron_modbus_time_to_go
+        device_address: 100
+        address: 846
+        input_type: holding
+        data_type: uint16
+        scale: 100
+        precision: 0
+        unit_of_measurement: s
+        scan_interval: 30
+
+      - name: Victron Modbus solar power
+        unique_id: victron_modbus_solar_power
+        device_address: 100
+        address: 850
+        input_type: holding
+        data_type: uint16
+        scale: 1
+        precision: 0
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        scan_interval: 10
+
+      - name: Victron Modbus AC load L1
+        unique_id: victron_modbus_ac_load_l1
+        device_address: 100
+        address: 817
+        input_type: holding
+        data_type: uint16
+        scale: 1
+        precision: 0
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        scan_interval: 10
+
+      - name: Victron Modbus AC load L2
+        unique_id: victron_modbus_ac_load_l2
+        device_address: 100
+        address: 818
+        input_type: holding
+        data_type: uint16
+        scale: 1
+        precision: 0
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        scan_interval: 10
+
+      - name: Victron Modbus grid L1
+        unique_id: victron_modbus_grid_l1
+        device_address: 100
+        address: 820
+        input_type: holding
+        data_type: int16
+        scale: 1
+        precision: 0
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        scan_interval: 10
+
+      - name: Victron Modbus grid L2
+        unique_id: victron_modbus_grid_l2
+        device_address: 100
+        address: 821
+        input_type: holding
+        data_type: int16
+        scale: 1
+        precision: 0
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        scan_interval: 10
+
+      - name: Victron Modbus DC load
+        unique_id: victron_modbus_dc_load
+        device_address: 100
+        address: 860
+        input_type: holding
+        data_type: int16
+        scale: 1
+        precision: 0
+        unit_of_measurement: W
+        device_class: power
+        state_class: measurement
+        scan_interval: 10
+
+      # 0 = input present but not labeled, 1 = grid,
+      # 3 = shore, 240 = not connected.
+      - name: Victron Modbus active input
+        unique_id: victron_modbus_active_input
+        device_address: 100
+        address: 826
+        input_type: holding
+        data_type: int16
+        scale: 1
+        precision: 0
+        scan_interval: 15
+
+# Inverter state is register 31 on the VE.Bus unit id, not on unit 100.
+# Solar yield today is register 784, scale 0.1 kWh, on each solar charger's
+# unit id. Copy the unit id from the Cerbo before uncommenting.
+#
+#      - name: Victron Modbus inverter state
+#        unique_id: victron_modbus_inverter_state
+#        device_address: 227
+#        address: 31
+#        input_type: holding
+#        data_type: uint16
+#        scan_interval: 15
+#
+#      - name: Victron Modbus solar today
+#        unique_id: victron_modbus_solar_today
+#        device_address: 223
+#        address: 784
+#        input_type: holding
+#        data_type: uint16
+#        scale: 0.1
+#        precision: 2
+#        unit_of_measurement: kWh
+#        device_class: energy
+#        state_class: measurement
+#        scan_interval: 60

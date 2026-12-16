@@ -1,0 +1,100 @@
+# Actions the tablet can run. None of these move slides, awnings, or jacks.
+
+script:
+  rv_notify:
+    alias: Send an RV alert
+    description: Shows a notice in Home Assistant and on every phone or tablet that has the Home Assistant app.
+    mode: queued
+    max: 10
+    fields:
+      title:
+        description: Short title
+        example: Water leak
+        required: true
+      message:
+        description: What happened, in plain language
+        example: The bathroom leak sensor is wet.
+        required: true
+      notification_id:
+        description: Same id replaces an older notice instead of stacking a new one
+        example: rv_water_leak
+        required: true
+    sequence:
+      - action: persistent_notification.create
+        data:
+          title: "{{ title }}"
+          message: "{{ message }}"
+          notification_id: "{{ notification_id }}"
+      - action: notify.notify
+        continue_on_error: true
+        data:
+          title: "{{ title }}"
+          message: "{{ message }}"
+          data:
+            tag: "{{ notification_id }}"
+            persistent: true
+            priority: high
+            ttl: 0
+            channel: alarm
+            importance: high
+
+  rv_lights_off:
+    alias: Turn off RV lights
+    description: Turns off lights only. The water pump, heaters, plugs, and anything motorized stay as they are.
+    mode: single
+    sequence:
+      - action: light.turn_off
+        continue_on_error: true
+        target:
+          entity_id: >
+            {{ states.light
+               | rejectattr('entity_id', 'search', 'slide|jack|leveler|leveling|stabilizer|hitch|tongue|awning_motor')
+               | rejectattr('name', 'search', 'slide|jack|leveler|leveling|stabilizer|hitch|tongue')
+               | map(attribute='entity_id')
+               | list }}
+
+  rv_victron_mode:
+    alias: Set Victron inverter mode
+    description: >
+      Changes the MultiPlus switch to On, Off, Charger only, or Inverter only.
+      The tablet asks before it runs this. It does not move a slide, awning, or jack.
+    mode: single
+    fields:
+      setting:
+        description: on, off, charger_only, or inverter_only
+        required: true
+        selector:
+          select:
+            options:
+              - "on"
+              - "off"
+              - "charger_only"
+              - "inverter_only"
+    sequence:
+      - variables:
+          target: >
+            {% from 'rv_source.jinja' import inverter_mode_entity with context %}
+            {{ inverter_mode_entity() | trim }}
+          option: >
+            {% from 'rv_source.jinja' import inverter_mode_option with context %}
+            {{ inverter_mode_option(setting) | trim }}
+      - if:
+          - condition: template
+            value_template: "{{ target | length > 0 }}"
+        then:
+          - action: select.select_option
+            continue_on_error: true
+            target:
+              entity_id: "{{ target }}"
+            data:
+              option: "{{ option }}"
+        else:
+          - action: persistent_notification.create
+            data:
+              title: Inverter switch
+              notification_id: rv_victron_mode
+              message: >
+                Victron GX is not connected, so the tablet cannot change the
+                inverter. Use Remote Console on the Victron page.
+                The switch on the MultiPlus itself also has to be On for a
+                software change to take effect.

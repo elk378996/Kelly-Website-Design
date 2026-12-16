@@ -1,0 +1,26 @@
+type: conditional
+conditions:
+  - condition: state
+    entity: binary_sensor.rv_any_water_leak
+    state: "on"
+card:
+  type: custom:mushroom-template-card
+  primary: Water leak
+  secondary: "{{ state_attr('binary_sensor.rv_any_water_leak', 'wet') or 'A leak sensor is wet' }}"
+  icon: mdi:water-alert
+  icon_color: red
+  layout: horizontal
+  tap_action:
+    action: navigate
+    navigation_path: /brinkley-rv/sensors
+  card_mod:
+    style: |
+      ha-card {
+        background: #6e1414;
+        border: 3px solid #ff5c5c;
+        min-height: 96px;
+        --card-primary-color: #ffe8e8;
+        --card-secondary-color: #ffd0d0;
+        --card-primary-font-size: 28px;
+        --card-secondary-font-size: 18px;
+      }
