@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brinkley Victron</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --card: #1c2330;
+    --line: #2c3648;
+    --text: #e8eef7;
+    --muted: #9aa8bd;
+    --blue: #8eb4ff;
+    --amber: #f0b429;
+    --ok: #3dd68c;
+    --red: #ff8b8b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 1280px; height: 800px; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  .page { padding: 12px 16px 14px; height: 800px; display: flex; flex-direction: column; gap: 8px; }
+  .nav { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .nav button {
+    height: 52px; border-radius: 16px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-size: 15px; font-weight: 650;
+  }
+  .nav .on { outline: 2px solid var(--blue); }
+  .section { color: var(--muted); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+  .row { display: grid; gap: 8px; }
+  .r2 { grid-template-columns: 1fr 1fr; }
+  .r4 { grid-template-columns: repeat(4, 1fr); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+    padding: 10px 14px; min-height: 64px;
+  }
+  .label { color: var(--muted); font-size: 14px; }
+  .value { font-size: 26px; font-weight: 700; line-height: 1.15; }
+  .btn {
+    border-radius: 16px; border: 1px solid var(--line); background: var(--card);
+    color: var(--text); min-height: 72px; font-size: 18px; font-weight: 700;
+  }
+  .btn.off { border-color: #ff5c5c; color: #ffb4b4; }
+  .btn.go { border-color: #1f6b45; }
+  .console {
+    flex: 1; border-radius: 16px; border: 1px solid var(--line); background: #151a22;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 18px;
+    min-height: 120px;
+  }
+  .console h2 { margin: 0; font-size: 22px; }
+  .console p { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+  .open {
+    height: 64px; padding: 0 18px; border-radius: 14px; border: 0;
+    background: var(--blue); color: #0e1116; font-size: 16px; font-weight: 750;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="nav">
+      <button>Home</button>
+      <button>Power</button>
+      <button class="on">Victron</button>
+      <button>Lights</button>
+      <button>Cameras</button>
+      <button>Water</button>
+      <button>Sensors</button>
+    </div>
+    <div class="section">Inverter switch</div>
+    <div class="row r2">
+      <div class="card"><div class="label">Switch</div><div class="value">On</div></div>
+      <div class="card"><div class="label">Doing now</div><div class="value">Absorption</div></div>
+    </div>
+    <div class="row r4">
+      <button class="btn go">On</button>
+      <button class="btn">Charger only</button>
+      <button class="btn">Inverter only</button>
+      <button class="btn off">Off</button>
+    </div>
+    <div class="section">Shore input current limit</div>
+    <div class="row r2">
+      <div class="card"><div class="label">Shore current limit</div><div class="value">30 A</div></div>
+      <div class="card"><div class="label">ESS mode</div><div class="value" style="font-size:20px">Keep batteries charged</div></div>
+    </div>
+    <div class="section">Cerbo Remote Console</div>
+    <div class="console">
+      <div>
+        <h2>venus.local</h2>
+        <p>The Cerbo’s own screen. Open it if this window is blank.</p>
+      </div>
+      <button class="open">Open Remote Console</button>
+    </div>
+  </div>
+</body>
+</html>

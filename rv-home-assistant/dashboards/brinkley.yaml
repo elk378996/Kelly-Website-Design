@@ -1,0 +1,1046 @@
+# Wall tablet. Landscape, dark, large targets.
+# Slides, awnings, and jacks are not on this dashboard.
+title: Brinkley
+views:
+  - title: Home
+    path: home
+    icon: mdi:home
+    theme: Brinkley Night
+    type: panel
+    cards:
+      - type: vertical-stack
+        cards:
+          - !include includes/nav.yaml
+          - !include includes/leak-banner.yaml
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: binary_sensor.rv_any_water_leak
+                state: "off"
+            card:
+              type: custom:mushroom-template-card
+              primary: Leak sensors are dry
+              icon: mdi:water-check
+              icon_color: green
+              layout: horizontal
+              tap_action:
+                action: navigate
+                navigation_path: /brinkley-rv/sensors
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: binary_sensor.rv_any_water_leak
+                state: unavailable
+            card:
+              type: markdown
+              content: >
+                Leak sensors are not connected yet. They show up here
+                after the Tapo water sensors are in Home Assistant.
+          - type: heading
+            heading: Battery
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:mushroom-template-card
+                entity: sensor.rv_battery_charge
+                primary: "{{ states('sensor.rv_battery_charge') }}%"
+                secondary: "{{ states('sensor.rv_battery_state') }}"
+                icon: mdi:battery-high
+                icon_color: green
+                layout: horizontal
+                tap_action:
+                  action: more-info
+                card_mod:
+                  style: |
+                    ha-card {
+                      min-height: 150px;
+                      --card-primary-font-size: 64px;
+                      --card-secondary-font-size: 22px;
+                    }
+              - type: gauge
+                entity: sensor.rv_battery_charge
+                name: State of charge
+                min: 0
+                max: 100
+                needle: true
+                severity:
+                  green: 50
+                  yellow: 20
+                  red: 0
+          - type: grid
+            columns: 4
+            square: false
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_battery_voltage
+                name: Battery volts
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_battery_current
+                name: Battery amps
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_battery_power
+                name: Battery watts
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_time_to_go
+                name: Time to go
+                layout: horizontal
+          - type: heading
+            heading: Shore power
+          - type: markdown
+            content: >
+              Cerbo numbers are measured at the inverter. Watchdog numbers
+              are measured at the shore cord. They can disagree when a
+              breaker between them is open.
+          - type: grid
+            columns: 4
+            square: false
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_shore_voltage
+                name: Cerbo shore volts
+                layout: horizontal
+                icon: mdi:sine-wave
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_shore_current
+                name: Cerbo shore amps
+                layout: horizontal
+                icon: mdi:current-ac
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_shore_power
+                name: Cerbo shore watts
+                layout: horizontal
+                icon: mdi:transmission-tower
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_shore_frequency
+                name: Cerbo shore Hz
+                layout: horizontal
+                icon: mdi:sine-wave
+          - type: grid
+            columns: 4
+            square: false
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_watchdog_voltage
+                name: Watchdog line volts
+                layout: horizontal
+                icon: mdi:flash
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_watchdog_current
+                name: Watchdog amps
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_watchdog_power
+                name: Watchdog watts
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_watchdog_status
+                name: Watchdog line
+                layout: horizontal
+                icon: mdi:shield-check
+          - type: grid
+            columns: 4
+            square: false
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_solar_power
+                name: Solar watts
+                layout: horizontal
+                icon: mdi:solar-power
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_solar_today
+                name: Solar today
+                layout: horizontal
+                icon: mdi:solar-power-variant
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_ac_load
+                name: AC loads
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_dc_load
+                name: DC loads
+                layout: horizontal
+          - type: custom:mushroom-template-card
+            primary: Inverter controls
+            secondary: "{{ states('sensor.rv_inverter_mode') }}"
+            icon: mdi:sine-wave
+            layout: horizontal
+            tap_action:
+              action: navigate
+              navigation_path: /brinkley-rv/victron
+          - type: heading
+            heading: Tanks
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: sensor.rv_tank_fresh
+                state: unavailable
+              - condition: state
+                entity: sensor.rv_tank_grey
+                state: unavailable
+              - condition: state
+                entity: sensor.rv_tank_black
+                state: unavailable
+            card:
+              type: markdown
+              content: >
+                Tank levels show up after the coach panel is paired.
+          - type: grid
+            columns: 4
+            square: false
+            cards:
+              - type: conditional
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.rv_tank_fresh
+                    above: -1
+                card:
+                  type: gauge
+                  entity: sensor.rv_tank_fresh
+                  name: Fresh
+                  min: 0
+                  max: 100
+                  needle: true
+                  severity:
+                    green: 50
+                    yellow: 25
+                    red: 0
+              - type: conditional
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.rv_tank_grey
+                    above: -1
+                card:
+                  type: gauge
+                  entity: sensor.rv_tank_grey
+                  name: Grey
+                  min: 0
+                  max: 100
+                  needle: true
+                  severity:
+                    green: 0
+                    yellow: 70
+                    red: 90
+              - type: conditional
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.rv_tank_grey_2
+                    above: -1
+                card:
+                  type: gauge
+                  entity: sensor.rv_tank_grey_2
+                  name: Grey 2
+                  min: 0
+                  max: 100
+                  needle: true
+                  severity:
+                    green: 0
+                    yellow: 70
+                    red: 90
+              - type: conditional
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.rv_tank_black
+                    above: -1
+                card:
+                  type: gauge
+                  entity: sensor.rv_tank_black
+                  name: Black
+                  min: 0
+                  max: 100
+                  needle: true
+                  severity:
+                    green: 0
+                    yellow: 70
+                    red: 90
+          - type: heading
+            heading: Lights
+          - type: custom:auto-entities
+            show_empty: false
+            card:
+              type: grid
+              columns: 4
+              square: false
+            card_param: cards
+            filter:
+              template: |
+                {% set ns = namespace(n=0) %}
+                {% for s in states.light | sort(attribute='name') %}
+                  {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+                  {% if ns.n < 8 and not blob is search('slide|jack|leveler|leveling|stabilizer|hitch|tongue|awning_motor') %}
+                    {{ s.entity_id }}
+                    {% set ns.n = ns.n + 1 %}
+                  {% endif %}
+                {% endfor %}
+            options:
+              type: custom:mushroom-light-card
+              use_light_color: true
+              show_brightness_control: true
+              collapsible_controls: true
+              layout: horizontal
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:mushroom-template-card
+                primary: All lights off
+                secondary: Leaves the pump, heaters, and plugs alone
+                icon: mdi:lightbulb-off
+                icon_color: amber
+                layout: horizontal
+                tap_action:
+                  action: perform-action
+                  perform_action: script.rv_lights_off
+                  confirmation:
+                    text: Turn off every light on the coach?
+              - type: custom:auto-entities
+                show_empty: false
+                card:
+                  type: grid
+                  columns: 1
+                  square: false
+                card_param: cards
+                filter:
+                  template: |
+                    {% for s in states.switch | sort(attribute='name') %}
+                      {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+                      {% if 'pump' in blob and not blob is search('heat|slide|jack|level|awning|fuel|hitch') %}
+                        {{ s.entity_id }}
+                      {% endif %}
+                    {% endfor %}
+                options:
+                  type: custom:mushroom-entity-card
+                  name: Water pump
+                  layout: horizontal
+                  icon: mdi:water-pump
+                  tap_action:
+                    action: toggle
+
+  - title: Power
+    path: power
+    icon: mdi:lightning-bolt
+    theme: Brinkley Night
+    type: panel
+    cards:
+      - type: vertical-stack
+        cards:
+          - !include includes/nav.yaml
+          - !include includes/leak-banner.yaml
+          - type: heading
+            heading: Where the power is going
+          - type: custom:power-flow-card-plus
+            entities:
+              battery:
+                entity: sensor.rv_battery_power
+                state_of_charge: sensor.rv_battery_charge
+                name: Battery
+                color: "#3dd68c"
+                invert_state: true
+              solar:
+                entity: sensor.rv_solar_power
+                name: Solar
+                color: "#f0b429"
+                display_zero_state: true
+              grid:
+                entity: sensor.rv_shore_power
+                name: Shore
+                color: "#8eb4ff"
+                display_zero_state: true
+              home:
+                entity: sensor.rv_ac_load
+                name: AC loads
+                color: "#e8eef7"
+            clickable_entities: true
+            watt_threshold: 1000
+            w_decimals: 0
+            kw_decimals: 1
+          - type: custom:mini-graph-card
+            name: Battery charge, last 24 hours
+            entities:
+              - entity: sensor.rv_battery_charge
+                name: Charge
+            hours_to_show: 24
+            points_per_hour: 4
+            line_width: 3
+            height: 120
+            line_color: "#8eb4ff"
+            show:
+              fill: true
+              extrema: false
+              icon: false
+          - type: heading
+            heading: Battery and inverter
+          - type: grid
+            columns: 4
+            square: false
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_battery_charge
+                name: Charge
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_battery_voltage
+                name: Volts
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_battery_current
+                name: Amps
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_battery_power
+                name: Watts
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_battery_state
+                name: Battery
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_time_to_go
+                name: Time to go
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_inverter_state
+                name: Inverter
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_ac_source
+                name: AC source
+                layout: horizontal
+          - type: heading
+            heading: Solar
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_solar_power
+                name: MPPT watts
+                layout: horizontal
+                icon: mdi:solar-power
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_solar_today
+                name: Yield today
+                layout: horizontal
+                icon: mdi:solar-power-variant
+          - type: custom:auto-entities
+            show_empty: false
+            card:
+              type: grid
+              columns: 3
+              square: false
+            card_param: cards
+            filter:
+              template: |
+                {% for s in states.sensor | sort(attribute='name') %}
+                  {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+                  {% if not s.entity_id.startswith('sensor.rv_') %}
+                    {% if blob is search('yield today|pv power|solar power|mppt') %}
+                      {% if 'yesterday' not in blob and 'forecast' not in blob and 'watchdog' not in blob %}
+                        {{ s.entity_id }}
+                      {% endif %}
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+            options:
+              type: custom:mushroom-entity-card
+              layout: horizontal
+          - type: heading
+            heading: Loads
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_ac_load
+                name: AC loads
+                layout: horizontal
+                icon: mdi:home-lightning-bolt
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_dc_load
+                name: DC loads
+                layout: horizontal
+                icon: mdi:car-battery
+          - type: heading
+            heading: Cerbo shore input
+          - type: markdown
+            content: >
+              Volts, amps, watts, and frequency at the inverter. The
+              Watchdog section below is the pedestal, measured at the cord.
+          - type: grid
+            columns: 4
+            square: false
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_shore_voltage
+                name: Cerbo shore volts
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_shore_current
+                name: Cerbo shore amps
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_shore_power
+                name: Cerbo shore watts
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_shore_frequency
+                name: Cerbo shore Hz
+                layout: horizontal
+          - type: heading
+            heading: Power Watchdog at the pedestal
+          - type: markdown
+            content: >
+              These numbers are measured at the shore cord. The Victron
+              numbers above are what the inverter sees. They can disagree
+              when a breaker between them is open.
+          - type: grid
+            columns: 4
+            square: false
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_watchdog_status
+                name: Line
+                layout: horizontal
+                icon: mdi:shield-check
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_watchdog_voltage
+                name: Watchdog line volts
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_watchdog_current
+                name: Amps
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_watchdog_power
+                name: Watts
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_watchdog_error_code
+                name: Error code
+                layout: horizontal
+              - type: custom:mushroom-entity-card
+                entity: sensor.rv_watchdog_error
+                name: Error
+                layout: horizontal
+          - type: custom:auto-entities
+            show_empty: false
+            card:
+              type: grid
+              columns: 4
+              square: false
+            card_param: cards
+            filter:
+              template: |
+                {% for s in states.sensor | sort(attribute='name') %}
+                  {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+                  {% if not s.entity_id.startswith('sensor.rv_') and blob is search('watchdog|hughes') and s.entity_id is search('line_2|l2') %}
+                    {{ s.entity_id }}
+                  {% endif %}
+                {% endfor %}
+            options:
+              type: custom:mushroom-entity-card
+              layout: horizontal
+
+  - title: Victron
+    path: victron
+    icon: mdi:sine-wave
+    theme: Brinkley Night
+    type: panel
+    cards:
+      - type: vertical-stack
+        cards:
+          - !include includes/nav.yaml
+          - !include includes/leak-banner.yaml
+          - !include includes/victron.yaml
+
+  - title: Lights
+    path: lights
+    icon: mdi:lightbulb-group
+    theme: Brinkley Night
+    type: panel
+    cards:
+      - type: vertical-stack
+        cards:
+          - !include includes/nav.yaml
+          - !include includes/leak-banner.yaml
+          - type: markdown
+            content: >
+              Slides, awnings, and leveling jacks are not on this tablet.
+          - type: custom:mushroom-template-card
+            primary: All lights off
+            secondary: Leaves the pump, heaters, and plugs alone
+            icon: mdi:lightbulb-off
+            icon_color: amber
+            layout: horizontal
+            tap_action:
+              action: perform-action
+              perform_action: script.rv_lights_off
+              confirmation:
+                text: Turn off every light on the coach?
+          - type: heading
+            heading: Lights
+          - type: custom:auto-entities
+            show_empty: false
+            card:
+              type: grid
+              columns: 3
+              square: false
+            card_param: cards
+            filter:
+              template: |
+                {% for s in states.light | sort(attribute='name') %}
+                  {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+                  {% if not blob is search('slide|jack|leveler|leveling|stabilizer|hitch|tongue|awning_motor') %}
+                    {{ s.entity_id }}
+                  {% endif %}
+                {% endfor %}
+            options:
+              type: custom:mushroom-light-card
+              use_light_color: true
+              show_brightness_control: true
+              collapsible_controls: true
+              layout: horizontal
+          - type: markdown
+            content: >
+              Coach lights show up after OneControl is paired.
+              Tapo bulbs show up with the other lights.
+          - type: heading
+            heading: Tapo plugs
+          - type: custom:auto-entities
+            show_empty: false
+            card:
+              type: grid
+              columns: 3
+              square: false
+            card_param: cards
+            filter:
+              include:
+                - domain: switch
+                  integration: tplink
+            options:
+              type: custom:mushroom-entity-card
+              layout: horizontal
+              tap_action:
+                action: toggle
+          - type: markdown
+            content: >
+              Plugs appear after each Tapo plug is added in
+              Settings → Devices. A plug with nothing on this page yet is normal.
+
+  - title: Cameras
+    path: cameras
+    icon: mdi:cctv
+    theme: Brinkley Night
+    type: panel
+    cards:
+      - type: vertical-stack
+        cards:
+          - !include includes/nav.yaml
+          - !include includes/leak-banner.yaml
+          - type: custom:brinkley-camera-wall
+
+  - title: Water
+    path: water
+    icon: mdi:water
+    theme: Brinkley Night
+    type: panel
+    cards:
+      - type: vertical-stack
+        cards:
+          - !include includes/nav.yaml
+          - !include includes/leak-banner.yaml
+          - type: heading
+            heading: Tanks
+          - type: markdown
+            content: >
+              OneControl tank sensors usually move in big steps, about a
+              third of a tank at a time. That is the sensor, not a stuck reading.
+          - type: grid
+            columns: 4
+            square: false
+            cards:
+              - type: conditional
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.rv_tank_fresh
+                    above: -1
+                card:
+                  type: gauge
+                  entity: sensor.rv_tank_fresh
+                  name: Fresh
+                  min: 0
+                  max: 100
+                  needle: true
+                  severity:
+                    green: 50
+                    yellow: 25
+                    red: 0
+              - type: conditional
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.rv_tank_grey
+                    above: -1
+                card:
+                  type: gauge
+                  entity: sensor.rv_tank_grey
+                  name: Grey
+                  min: 0
+                  max: 100
+                  needle: true
+                  severity:
+                    green: 0
+                    yellow: 70
+                    red: 90
+              - type: conditional
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.rv_tank_grey_2
+                    above: -1
+                card:
+                  type: gauge
+                  entity: sensor.rv_tank_grey_2
+                  name: Grey 2
+                  min: 0
+                  max: 100
+                  needle: true
+                  severity:
+                    green: 0
+                    yellow: 70
+                    red: 90
+              - type: conditional
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.rv_tank_black
+                    above: -1
+                card:
+                  type: gauge
+                  entity: sensor.rv_tank_black
+                  name: Black
+                  min: 0
+                  max: 100
+                  needle: true
+                  severity:
+                    green: 0
+                    yellow: 70
+                    red: 90
+              - type: conditional
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.rv_tank_propane
+                    above: -1
+                card:
+                  type: gauge
+                  entity: sensor.rv_tank_propane
+                  name: Propane
+                  min: 0
+                  max: 100
+                  needle: true
+                  severity:
+                    green: 40
+                    yellow: 20
+                    red: 0
+          - type: heading
+            heading: Pump and heaters
+          - type: custom:auto-entities
+            show_empty: false
+            card:
+              type: grid
+              columns: 2
+              square: false
+            card_param: cards
+            filter:
+              template: |
+                {% for s in states.switch | sort(attribute='name') %}
+                  {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+                  {% if 'pump' in blob and not blob is search('heat|slide|jack|level|awning|fuel|hitch') %}
+                    {{ s.entity_id }}
+                  {% endif %}
+                {% endfor %}
+            options:
+              type: custom:mushroom-entity-card
+              layout: horizontal
+              icon: mdi:water-pump
+              tap_action:
+                action: toggle
+          - type: custom:auto-entities
+            show_empty: false
+            card:
+              type: grid
+              columns: 2
+              square: false
+            card_param: cards
+            filter:
+              template: |
+                {% for s in states.switch | sort(attribute='name') %}
+                  {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+                  {% if blob is search('water_heater|water heater') or ('heater' in blob and 'water' in blob) %}
+                    {% if not blob is search('slide|jack|leveler|awning') %}
+                      {{ s.entity_id }}
+                    {% endif %}
+                  {% endif %}
+                {% endfor %}
+            options:
+              type: custom:mushroom-entity-card
+              layout: horizontal
+              tap_action:
+                action: more-info
+          - type: markdown
+            content: >
+              Tap a heater to open it before it switches. The pump switches
+              with one tap. Tank heaters are on this page when the coach
+              reports them.
+          - type: heading
+            heading: Climate
+          - type: custom:auto-entities
+            show_empty: false
+            card:
+              type: grid
+              columns: 2
+              square: false
+            card_param: cards
+            filter:
+              include:
+                - domain: climate
+            options:
+              type: custom:mushroom-climate-card
+              show_temperature_control: true
+              collapsible_controls: true
+          - type: markdown
+            content: >
+              If no thermostat is listed, the air conditioner is not on the
+              OneControl network. Many coaches use a separate thermostat
+              the tablet cannot see.
+
+  - title: Sensors
+    path: sensors
+    icon: mdi:leak
+    theme: Brinkley Night
+    type: panel
+    cards:
+      - type: vertical-stack
+        cards:
+          - !include includes/nav.yaml
+          - !include includes/leak-banner.yaml
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: binary_sensor.rv_any_water_leak
+                state: "off"
+            card:
+              type: custom:mushroom-template-card
+              primary: All leak sensors are dry
+              icon: mdi:water-check
+              icon_color: green
+              layout: horizontal
+          - type: conditional
+            conditions:
+              - condition: state
+                entity: binary_sensor.rv_any_water_leak
+                state: unavailable
+            card:
+              type: markdown
+              content: >
+                No leak sensors yet. A Tapo T300 shows up here when Home
+                Assistant can see it through the hub. Until then this page
+                stays quiet on purpose, so a missing sensor is not reported
+                as dry.
+          - type: heading
+            heading: Leak sensors
+          - type: custom:auto-entities
+            show_empty: false
+            card:
+              type: grid
+              columns: 2
+              square: false
+            card_param: cards
+            filter:
+              template: |
+                {% for s in states.binary_sensor | sort(attribute='name') %}
+                  {% set blob = (s.entity_id ~ ' ' ~ s.name) | lower %}
+                  {% set dc = s.attributes.device_class | default('') %}
+                  {% if not s.entity_id.startswith('binary_sensor.rv_') and (dc == 'moisture' or 'leak' in blob) %}
+                    {{ s.entity_id }}
+                  {% endif %}
+                {% endfor %}
+            options:
+              type: custom:mushroom-template-card
+              layout: horizontal
+              icon: mdi:water-alert
+              primary: "{{ state_attr(entity, 'friendly_name') }}"
+              secondary: "{{ 'LEAK' if is_state(entity, 'on') else 'Dry' }}"
+              icon_color: "{{ 'red' if is_state(entity, 'on') else 'green' }}"
+              card_mod:
+                style: |
+                  ha-card {
+                    min-height: 92px;
+                    {% if is_state(config.entity, 'on') %}
+                      background: #6e1414;
+                      border: 3px solid #ff5c5c;
+                      --card-primary-color: #ffe8e8;
+                      --card-secondary-color: #ffb4b4;
+                      --card-primary-font-size: 24px;
+                    {% else %}
+                      border: 2px solid #1f6b45;
+                    {% endif %}
+                  }
+          - type: heading
+            heading: Temperature
+          - type: custom:mushroom-entity-card
+            entity: sensor.rv_coldest_temp
+            name: Coldest spot
+            layout: horizontal
+            icon: mdi:snowflake-thermometer
+          - type: custom:auto-entities
+            show_empty: false
+            card:
+              type: grid
+              columns: 3
+              square: false
+            card_param: cards
+            filter:
+              include:
+                - domain: sensor
+                  attributes:
+                    device_class: temperature
+              exclude:
+                - entity_id: sensor.rv_coldest_temp
+                - entity_id: "*cpu*"
+                - entity_id: "*processor*"
+                - entity_id: "*beelink*"
+            options:
+              type: custom:mushroom-entity-card
+              layout: horizontal
+          - type: heading
+            heading: Humidity
+          - type: custom:auto-entities
+            show_empty: false
+            card:
+              type: grid
+              columns: 3
+              square: false
+            card_param: cards
+            filter:
+              include:
+                - domain: sensor
+                  attributes:
+                    device_class: humidity
+            options:
+              type: custom:mushroom-entity-card
+              layout: horizontal
+          - type: heading
+            heading: Alerts
+          - type: markdown
+            content: >
+              Water leak is already on. The others are off until you turn
+              them on. Tap an alert, then use the switch at the top of the
+              card. None of these move the coach.
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:mushroom-entity-card
+                entity: automation.rv_water_leak_alert
+                name: Water leak alert
+                layout: horizontal
+                icon: mdi:water-alert
+              - type: custom:mushroom-entity-card
+                entity: automation.rv_low_battery_alert
+                name: Low battery alert
+                layout: horizontal
+                icon: mdi:battery-alert
+              - type: custom:mushroom-entity-card
+                entity: automation.rv_shore_power_lost_alert
+                name: Shore power lost
+                layout: horizontal
+                icon: mdi:transmission-tower-off
+              - type: custom:mushroom-entity-card
+                entity: automation.rv_watchdog_fault_alert
+                name: Watchdog fault
+                layout: horizontal
+                icon: mdi:alert
+              - type: custom:mushroom-entity-card
+                entity: automation.rv_tank_full_alert
+                name: Waste tank full
+                layout: horizontal
+                icon: mdi:gauge-full
+              - type: custom:mushroom-entity-card
+                entity: automation.rv_fresh_water_low_alert
+                name: Fresh water low
+                layout: horizontal
+                icon: mdi:water-minus
+              - type: custom:mushroom-entity-card
+                entity: automation.rv_freeze_warning
+                name: Freeze warning
+                layout: horizontal
+                icon: mdi:snowflake-alert
+          - type: custom:mushroom-template-card
+            primary: If a number looks wrong
+            secondary: Opens the setup page
+            icon: mdi:cog
+            layout: horizontal
+            tap_action:
+              action: navigate
+              navigation_path: /brinkley-rv/setup
+
+  - title: Setup
+    path: setup
+    icon: mdi:cog
+    theme: Brinkley Night
+    subview: true
+    type: panel
+    cards:
+      - type: vertical-stack
+        cards:
+          - type: custom:mushroom-template-card
+            primary: Back to sensors
+            icon: mdi:arrow-left
+            layout: horizontal
+            tap_action:
+              action: navigate
+              navigation_path: /brinkley-rv/sensors
+          - type: markdown
+            content: >
+              Leave the source boxes empty. The tablet finds sensors by
+              their names. Open a reading, look at Source, and paste a
+              different entity id here only when that source is the wrong
+              device. Alert levels can be changed any time.
+          - type: entities
+            title: Alert levels
+            entities:
+              - entity: input_number.rv_low_battery_percent
+              - entity: input_number.rv_tank_full_percent
+              - entity: input_number.rv_fresh_low_percent
+              - entity: input_number.rv_freeze_temp_f
+              - entity: input_number.rv_shore_min_volts
+          - type: entities
+            title: Source overrides
+            entities:
+              - entity: input_text.rv_pick_battery_charge
+              - entity: input_text.rv_pick_battery_voltage
+              - entity: input_text.rv_pick_battery_current
+              - entity: input_text.rv_pick_battery_power
+              - entity: input_text.rv_pick_battery_state
+              - entity: input_text.rv_pick_time_to_go
+              - entity: input_text.rv_pick_solar_power
+              - entity: input_text.rv_pick_solar_today
+              - entity: input_text.rv_pick_shore_power
+              - entity: input_text.rv_pick_shore_voltage
+              - entity: input_text.rv_pick_shore_current
+              - entity: input_text.rv_pick_shore_frequency
+              - entity: input_text.rv_pick_ac_source
+              - entity: input_text.rv_pick_ac_load
+              - entity: input_text.rv_pick_dc_load
+              - entity: input_text.rv_pick_inverter_state
+              - entity: input_text.rv_pick_tank_fresh
+              - entity: input_text.rv_pick_tank_grey
+              - entity: input_text.rv_pick_tank_grey_2
+              - entity: input_text.rv_pick_tank_black
+              - entity: input_text.rv_pick_tank_propane
+              - entity: input_text.rv_pick_watchdog_voltage
+              - entity: input_text.rv_pick_watchdog_current
+              - entity: input_text.rv_pick_watchdog_power
+              - entity: input_text.rv_pick_watchdog_error_code
+              - entity: input_text.rv_pick_watchdog_error

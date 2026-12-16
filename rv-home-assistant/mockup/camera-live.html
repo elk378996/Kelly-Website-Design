@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brinkley camera</title>
+<style>
+  :root {
+    --bg: #0e1116; --card: #1c2330; --line: #2c3648;
+    --text: #e8eef7; --muted: #9aa8bd; --blue: #8eb4ff; --red: #ff8b8b;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 1280px; height: 800px; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  .page { padding: 12px 16px 14px; height: 800px; display: flex; flex-direction: column; gap: 8px; }
+  .nav { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .nav button {
+    height: 44px; border-radius: 14px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-size: 14px; font-weight: 650;
+  }
+  .nav .on { outline: 2px solid var(--blue); }
+  .bar { display: flex; align-items: center; gap: 10px; }
+  .back, .btn {
+    min-height: 58px; border-radius: 16px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-size: 18px; font-weight: 750;
+    padding: 0 16px;
+  }
+  .back { min-width: 110px; }
+  h1 { margin: 0; font-size: 28px; }
+  .stage {
+    flex: 1; border-radius: 16px; border: 1px solid var(--line);
+    background:
+      linear-gradient(180deg, transparent 70%, rgba(8,10,14,.55)),
+      linear-gradient(145deg, #243044, #6a5830 55%, #1a2433);
+    min-height: 0;
+  }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .btn.warn { color: var(--red); border-color: #ff5c5c; }
+  .pad {
+    margin-left: auto; display: grid;
+    grid-template-columns: 84px 84px 84px;
+    grid-template-areas: ". up ." "left down right";
+    gap: 8px;
+  }
+  .pad .up { grid-area: up; }
+  .pad .left { grid-area: left; }
+  .pad .down { grid-area: down; }
+  .pad .right { grid-area: right; }
+  .pad .btn { width: 100%; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="nav">
+      <button>Home</button><button>Power</button><button>Victron</button>
+      <button>Lights</button><button class="on">Cameras</button>
+      <button>Water</button><button>Sensors</button>
+    </div>
+    <div class="bar">
+      <button class="back">Back</button>
+      <h1>Door</h1>
+    </div>
+    <div class="stage"></div>
+    <div class="row">
+      <button class="btn">Talk</button>
+      <button class="btn warn">Siren</button>
+      <button class="btn">Stop siren</button>
+      <button class="btn">Privacy</button>
+      <div class="pad">
+        <button class="btn up">Up</button>
+        <button class="btn left">Left</button>
+        <button class="btn down">Down</button>
+        <button class="btn right">Right</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,64 @@
+# Dark theme for the wall tablet. The same colors are used in light mode
+# so the screen stays dark if the tablet's own theme is set to light.
+Brinkley Night:
+  primary-background-color: &bg "#0e1116"
+  secondary-background-color: &bg2 "#151a22"
+  card-background-color: &card "#1c2330"
+  primary-text-color: &text "#e8eef7"
+  secondary-text-color: &muted "#9aa8bd"
+  disabled-text-color: "#6d7b90"
+  primary-color: &blue "#8eb4ff"
+  accent-color: &amber "#f0b429"
+  ha-card-background: *card
+  ha-card-border-radius: "18px"
+  ha-card-box-shadow: "none"
+  ha-card-border-color: &line "#2c3648"
+  divider-color: *line
+  ha-font-size-s: "16px"
+  ha-font-size-m: "18px"
+  ha-font-size-l: "22px"
+  ha-font-size-xl: "28px"
+  ha-font-size-2xl: "36px"
+  paper-font-body1_-_font-size: "18px"
+  paper-font-headline_-_font-size: "28px"
+  paper-font-subhead_-_font-size: "18px"
+  state-icon-color: *blue
+  paper-item-icon-color: *blue
+  switch-checked-color: &ok "#3dd68c"
+  switch-checked-button-color: "#f4fff9"
+  label-badge-background-color: *card
+  label-badge-text-color: *text
+  table-row-background-color: *card
+  table-row-alternative-background-color: *bg2
+  app-header-background-color: *bg
+  app-header-text-color: *text
+  sidebar-background-color: *bg
+  sidebar-text-color: *muted
+  sidebar-selected-icon-color: *amber
+  sidebar-selected-text-color: *text
+  energy-grid-consumption-color: *blue
+  energy-grid-return-color: *amber
+  energy-solar-color: *amber
+  energy-battery-in-color: *ok
+  energy-battery-out-color: "#ffb020"
+  modes:
+    light:
+      primary-background-color: *bg
+      secondary-background-color: *bg2
+      card-background-color: *card
+      primary-text-color: *text
+      secondary-text-color: *muted
+      primary-color: *blue
+      accent-color: *amber
+      ha-card-border-color: *line
+      divider-color: *line
+    dark:
+      primary-background-color: *bg
+      secondary-background-color: *bg2
+      card-background-color: *card
+      primary-text-color: *text
+      secondary-text-color: *muted
+      primary-color: *blue
+      accent-color: *amber
+      ha-card-border-color: *line
+      divider-color: *line

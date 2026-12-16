@@ -1,0 +1,73 @@
+# Water leak roll-up and the coldest temperature on the coach.
+# Any moisture sensor, and any binary sensor whose name contains "leak",
+# counts. Tapo T300 sensors use the moisture device class once they
+# actually arrive in Home Assistant. See README for the H500 limit.
+
+template:
+  - binary_sensor:
+      - name: RV Any water leak
+        unique_id: rv_any_water_leak
+        device_class: moisture
+        icon: mdi:water-alert
+        availability: >
+          {% set ns = namespace(seen=false) %}
+          {% for s in states.binary_sensor %}
+            {% set blob = (s.entity_id ~ ' ' ~ (s.name | default(''))) | lower %}
+            {% set dc = s.attributes.device_class | default('') %}
+            {% if not s.entity_id.startswith('binary_sensor.rv_') and (dc == 'moisture' or 'leak' in blob) and s.state in ['on', 'off'] %}
+              {% set ns.seen = true %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.seen }}
+        state: >
+          {% set ns = namespace(hit=false) %}
+          {% for s in states.binary_sensor %}
+            {% set blob = (s.entity_id ~ ' ' ~ (s.name | default(''))) | lower %}
+            {% set dc = s.attributes.device_class | default('') %}
+            {% if not s.entity_id.startswith('binary_sensor.rv_') and (dc == 'moisture' or 'leak' in blob) and s.state == 'on' %}
+              {% set ns.hit = true %}
+            {% endif %}
+          {% endfor %}
+          {{ 'on' if ns.hit else 'off' }}
+        attributes:
+          wet: >
+            {% set ns = namespace(names=[]) %}
+            {% for s in states.binary_sensor %}
+              {% set blob = (s.entity_id ~ ' ' ~ (s.name | default(''))) | lower %}
+              {% set dc = s.attributes.device_class | default('') %}
+              {% if not s.entity_id.startswith('binary_sensor.rv_') and (dc == 'moisture' or 'leak' in blob) and s.state == 'on' %}
+                {% set ns.names = ns.names + [s.name] %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.names | join(', ') }}
+
+  - sensor:
+      - name: RV Coldest temp
+        unique_id: rv_coldest_temp
+        unit_of_measurement: "°F"
+        device_class: temperature
+        state_class: measurement
+        icon: mdi:snowflake-thermometer
+        availability: >
+          {% set ns = namespace(seen=false) %}
+          {% for s in states.sensor %}
+            {% set blob = (s.entity_id ~ ' ' ~ (s.name | default(''))) | lower %}
+            {% if s.attributes.device_class | default('') == 'temperature' and is_number(s.state) and not s.entity_id.startswith('sensor.rv_') and 'cpu' not in blob and 'processor' not in blob and 'beelink' not in blob %}
+              {% set ns.seen = true %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.seen }}
+        state: >
+          {% set ns = namespace(vals=[]) %}
+          {% for s in states.sensor %}
+            {% set blob = (s.entity_id ~ ' ' ~ (s.name | default(''))) | lower %}
+            {% if s.attributes.device_class | default('') == 'temperature' and is_number(s.state) and not s.entity_id.startswith('sensor.rv_') and 'cpu' not in blob and 'processor' not in blob and 'beelink' not in blob %}
+              {% set unit = s.attributes.unit_of_measurement | default('°F') %}
+              {% if unit in ['°C', 'C'] %}
+                {% set ns.vals = ns.vals + [s.state | float * 9 / 5 + 32] %}
+              {% else %}
+                {% set ns.vals = ns.vals + [s.state | float] %}
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          {{ (ns.vals | min) | round(0) if ns.vals | length > 0 else 'unknown' }}

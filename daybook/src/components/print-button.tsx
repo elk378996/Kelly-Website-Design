@@ -1,0 +1,9 @@
+"use client";
+
+export function PrintButton() {
+  return (
+    <button className="btn noprint" type="button" onClick={() => window.print()}>
+      Print or share
+    </button>
+  );
+}

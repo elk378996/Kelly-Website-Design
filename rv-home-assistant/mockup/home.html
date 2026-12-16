@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brinkley</title>
+<style>
+  :root {
+    --bg: #0e1116;
+    --card: #1c2330;
+    --line: #2c3648;
+    --text: #e8eef7;
+    --muted: #9aa8bd;
+    --blue: #8eb4ff;
+    --amber: #f0b429;
+    --ok: #3dd68c;
+    --teal: #5ec8c5;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 1280px;
+    height: 800px;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  .page { padding: 14px 16px 16px; height: 800px; display: flex; flex-direction: column; gap: 10px; }
+  .nav { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .nav button {
+    height: 64px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .nav .icon { display: block; font-size: 22px; margin-bottom: 2px; }
+  .nav .power { color: var(--amber); }
+  .nav .lights { color: var(--amber); }
+  .nav .water { color: var(--teal); }
+  .nav .sensors { color: #ff8b8b; }
+  .nav .home, .nav .cameras { color: var(--blue); }
+  .dry {
+    height: 52px;
+    border-radius: 18px;
+    background: #143226;
+    border: 2px solid #1f6b45;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 18px;
+    color: #b8f5d4;
+    font-size: 20px;
+    font-weight: 650;
+  }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 10px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 12px 14px;
+    min-height: 92px;
+  }
+  .label { color: var(--muted); font-size: 15px; }
+  .value { font-size: 32px; font-weight: 680; letter-spacing: -0.03em; line-height: 1.1; margin-top: 4px; }
+  .sub { color: var(--muted); font-size: 15px; margin-top: 2px; }
+  .battery {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    min-height: 132px;
+  }
+  .ring {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    background: conic-gradient(#3dd68c 0 78%, #2c3648 78% 100%);
+    display: grid;
+    place-items: center;
+    flex: none;
+  }
+  .ring span {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: var(--card);
+    display: grid;
+    place-items: center;
+    font-size: 22px;
+    font-weight: 700;
+  }
+  .section { color: var(--muted); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; }
+  .lights { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .light, .pump {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    min-height: 74px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    font-size: 16px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .dot { width: 18px; height: 18px; border-radius: 50%; background: #3a4458; }
+  .dot.on { background: var(--amber); box-shadow: 0 0 12px #f0b429; }
+  .row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="nav">
+      <button><span class="icon home">⌂</span>Home</button>
+      <button><span class="icon power">⚡</span>Power</button>
+      <button><span class="icon home">∿</span>Victron</button>
+      <button><span class="icon lights">💡</span>Lights</button>
+      <button><span class="icon cameras">▣</span>Cameras</button>
+      <button><span class="icon water">💧</span>Water</button>
+      <button><span class="icon sensors">◉</span>Sensors</button>
+    </div>
+    <div class="dry">✓ &nbsp; Leak sensors are dry</div>
+    <div class="section">Battery</div>
+    <div class="grid3">
+      <div class="card battery">
+        <div class="ring"><span>78%</span></div>
+        <div>
+          <div class="label">State of charge</div>
+          <div class="value" style="font-size:42px">78%</div>
+          <div class="sub">Charging</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="label">Battery volts</div>
+        <div class="value">13.4 V</div>
+        <div class="sub">+22 A · +295 W</div>
+      </div>
+      <div class="card">
+        <div class="label">Time to go</div>
+        <div class="value" style="font-size:28px">Charging</div>
+        <div class="sub">Absorption</div>
+      </div>
+      <div class="card">
+        <div class="label">Solar</div>
+        <div class="value">486 W</div>
+        <div class="sub">3.1 kWh today</div>
+      </div>
+    </div>
+    <div class="section">Shore power</div>
+    <div class="grid4">
+      <div class="card"><div class="label">Cerbo shore volts</div><div class="value">120 V</div><div class="sub">At the inverter</div></div>
+      <div class="card"><div class="label">Cerbo shore amps</div><div class="value">5.3 A</div><div class="sub">60 Hz</div></div>
+      <div class="card"><div class="label">Cerbo shore watts</div><div class="value">640 W</div><div class="sub">AC input</div></div>
+      <div class="card"><div class="label">Watchdog line volts</div><div class="value">121 V</div><div class="sub">At the pedestal</div></div>
+    </div>
+    <div class="section">Tanks</div>
+    <div class="grid4">
+      <div class="card"><div class="label">Fresh</div><div class="value">72%</div><div class="sub">Plenty</div></div>
+      <div class="card"><div class="label">Grey</div><div class="value">34%</div><div class="sub">Room left</div></div>
+      <div class="card"><div class="label">Black</div><div class="value">11%</div><div class="sub">Room left</div></div>
+      <div class="card"><div class="label">Propane</div><div class="value">61%</div><div class="sub">Mopeka, when added</div></div>
+    </div>
+    <div class="section">Lights</div>
+    <div class="row">
+      <div class="lights">
+        <div class="light"><span class="dot on"></span>Kitchen</div>
+        <div class="light"><span class="dot"></span>Island</div>
+        <div class="light"><span class="dot on"></span>Porch</div>
+        <div class="light"><span class="dot"></span>Awning light</div>
+      </div>
+      <div class="pump"><span class="dot"></span>Water pump is off</div>
+    </div>
+  </div>
+</body>
+</html>

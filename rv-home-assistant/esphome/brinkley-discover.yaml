@@ -1,0 +1,36 @@
+# Flash this first. It only listens.
+# It cannot turn a light on, and it cannot move a slide, awning, or jack.
+#
+# After it is on the coach Wi-Fi, open the ESPHome logs and look for lines
+# that start with oc.discover. Each line is one device and its address.
+# Write those addresses down. They belong to this coach only.
+#
+# Then edit brinkley-onecontrol.yaml. Do not invent an address.
+
+esphome:
+  name: brinkley-can-discover
+  friendly_name: Brinkley CAN discover
+
+logger:
+  level: INFO
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+
+packages:
+  onecontrol:
+    url: https://github.com/andrewcfitz/esphome-onecontrol
+    ref: v1.2
+    files:
+      - boards/waveshare-esp32-s3-rs485-can.yaml
+      - core.yaml
+      - discover.yaml

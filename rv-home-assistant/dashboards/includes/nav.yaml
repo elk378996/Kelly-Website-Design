@@ -1,0 +1,81 @@
+type: grid
+columns: 7
+square: false
+cards:
+  - type: custom:mushroom-template-card
+    primary: Home
+    icon: mdi:home
+    icon_color: blue
+    layout: vertical
+    tap_action:
+      action: navigate
+      navigation_path: /brinkley-rv/home
+    card_mod:
+      style: |
+        ha-card { min-height: 76px; --card-primary-font-size: 16px; }
+  - type: custom:mushroom-template-card
+    primary: Power
+    icon: mdi:lightning-bolt
+    icon_color: amber
+    layout: vertical
+    tap_action:
+      action: navigate
+      navigation_path: /brinkley-rv/power
+    card_mod:
+      style: |
+        ha-card { min-height: 76px; --card-primary-font-size: 16px; }
+  - type: custom:mushroom-template-card
+    primary: Victron
+    icon: mdi:sine-wave
+    icon_color: blue
+    layout: vertical
+    tap_action:
+      action: navigate
+      navigation_path: /brinkley-rv/victron
+    card_mod:
+      style: |
+        ha-card { min-height: 76px; --card-primary-font-size: 16px; }
+  - type: custom:mushroom-template-card
+    primary: Lights
+    icon: mdi:lightbulb-group
+    icon_color: amber
+    layout: vertical
+    tap_action:
+      action: navigate
+      navigation_path: /brinkley-rv/lights
+    card_mod:
+      style: |
+        ha-card { min-height: 76px; --card-primary-font-size: 16px; }
+  - type: custom:mushroom-template-card
+    primary: Cameras
+    icon: mdi:cctv
+    icon_color: blue
+    layout: vertical
+    tap_action:
+      action: navigate
+      navigation_path: /brinkley-rv/cameras
+    card_mod:
+      style: |
+        ha-card { min-height: 76px; --card-primary-font-size: 16px; }
+  - type: custom:mushroom-template-card
+    primary: Water
+    icon: mdi:water
+    icon_color: teal
+    layout: vertical
+    tap_action:
+      action: navigate
+      navigation_path: /brinkley-rv/water
+    card_mod:
+      style: |
+        ha-card { min-height: 76px; --card-primary-font-size: 16px; }
+  - type: custom:mushroom-template-card
+    primary: Sensors
+    icon: mdi:leak
+    icon_color: red
+    layout: vertical
+    tap_action:
+      action: navigate
+      navigation_path: /brinkley-rv/sensors
+    card_mod:
+      style: |
+        ha-card { min-height: 76px; --card-primary-font-size: 16px; }

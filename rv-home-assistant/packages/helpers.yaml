@@ -1,0 +1,208 @@
+# Knobs you can change from the Sensors → Setup page.
+# Leave every "source" box empty. The tablet finds the sensors on its own.
+# Paste an entity id into a box only when a number is the wrong one.
+
+input_number:
+  rv_low_battery_percent:
+    name: Low battery alert level
+    min: 5
+    max: 80
+    step: 5
+    initial: 20
+    unit_of_measurement: "%"
+    icon: mdi:battery-alert
+    mode: slider
+  rv_tank_full_percent:
+    name: Waste tank full alert level
+    min: 50
+    max: 100
+    step: 5
+    initial: 90
+    unit_of_measurement: "%"
+    icon: mdi:gauge
+    mode: slider
+  rv_fresh_low_percent:
+    name: Fresh water low alert level
+    min: 5
+    max: 50
+    step: 5
+    initial: 20
+    unit_of_measurement: "%"
+    icon: mdi:water-minus
+    mode: slider
+  rv_freeze_temp_f:
+    name: Freeze alert temperature
+    min: 20
+    max: 50
+    step: 1
+    initial: 35
+    unit_of_measurement: "°F"
+    icon: mdi:snowflake-alert
+    mode: slider
+  rv_shore_min_volts:
+    name: Shore power present above
+    min: 80
+    max: 120
+    step: 1
+    initial: 100
+    unit_of_measurement: V
+    icon: mdi:transmission-tower
+    mode: slider
+
+input_text:
+  rv_pick_battery_charge:
+    name: Source for battery charge
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:battery-high
+  rv_pick_battery_voltage:
+    name: Source for battery voltage
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:flash
+  rv_pick_battery_current:
+    name: Source for battery current
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:current-dc
+  rv_pick_battery_power:
+    name: Source for battery power
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:flash
+  rv_pick_battery_state:
+    name: Source for battery state
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:battery-charging
+  rv_pick_time_to_go:
+    name: Source for time to go
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:timer-sand
+  rv_pick_solar_power:
+    name: Source for solar power
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:solar-power
+  rv_pick_solar_today:
+    name: Source for solar today
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:solar-power-variant
+  rv_pick_shore_power:
+    name: Source for shore power
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:transmission-tower
+  rv_pick_ac_source:
+    name: Source for AC input name
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:power-plug
+  rv_pick_ac_load:
+    name: Source for AC loads
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:home-lightning-bolt
+  rv_pick_dc_load:
+    name: Source for DC loads
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:car-battery
+  rv_pick_inverter_state:
+    name: Source for inverter state
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:sine-wave
+  rv_pick_tank_fresh:
+    name: Source for fresh tank
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:cup-water
+  rv_pick_tank_grey:
+    name: Source for grey tank
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:water
+  rv_pick_tank_grey_2:
+    name: Source for second grey tank
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:water
+  rv_pick_tank_black:
+    name: Source for black tank
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:water-remove
+  rv_pick_tank_propane:
+    name: Source for propane
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:propane-tank
+  rv_pick_watchdog_voltage:
+    name: Source for Watchdog voltage
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:flash
+  rv_pick_watchdog_current:
+    name: Source for Watchdog current
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:current-ac
+  rv_pick_watchdog_power:
+    name: Source for Watchdog power
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:flash
+  rv_pick_watchdog_error_code:
+    name: Source for Watchdog error code
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:alert
+  rv_pick_watchdog_error:
+    name: Source for Watchdog error text
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:alert-circle
+  rv_pick_shore_voltage:
+    name: Source for Cerbo shore volts
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:sine-wave
+  rv_pick_shore_current:
+    name: Source for Cerbo shore amps
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:current-ac
+  rv_pick_shore_frequency:
+    name: Source for Cerbo shore frequency
+    min: 0
+    max: 255
+    initial: ""
+    icon: mdi:sine-wave

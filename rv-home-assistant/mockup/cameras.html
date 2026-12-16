@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Brinkley cameras</title>
+<style>
+  :root {
+    --bg: #0e1116; --card: #1c2330; --line: #2c3648;
+    --text: #e8eef7; --muted: #9aa8bd; --blue: #8eb4ff;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; width: 1280px; height: 800px; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  }
+  .page { padding: 12px 16px 14px; height: 800px; display: flex; flex-direction: column; gap: 8px; }
+  .nav { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .nav button {
+    height: 52px; border-radius: 16px; border: 1px solid var(--line);
+    background: var(--card); color: var(--text); font-size: 15px; font-weight: 650;
+  }
+  .nav .on { outline: 2px solid var(--blue); }
+  .wall {
+    flex: 1; display: grid; grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: 1fr 1fr; gap: 8px; min-height: 0;
+  }
+  .tile {
+    position: relative; border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--line); background: #121820;
+  }
+  .tile .pic {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(180deg, transparent 55%, rgba(8,10,14,.85)),
+      repeating-linear-gradient(90deg, #1a2433 0 12px, #243044 12px 13px);
+  }
+  .tile:nth-child(2) .pic { background: linear-gradient(180deg, transparent 55%, rgba(8,10,14,.85)), linear-gradient(160deg, #243044, #3d5c4a); }
+  .tile:nth-child(3) .pic { background: linear-gradient(180deg, transparent 55%, rgba(8,10,14,.85)), linear-gradient(160deg, #2a3344, #6a5830); }
+  .tile:nth-child(4) .pic { background: linear-gradient(180deg, transparent 55%, rgba(8,10,14,.85)), linear-gradient(20deg, #1c2838, #4a3d55); }
+  .tile:nth-child(5) .pic { background: linear-gradient(180deg, transparent 55%, rgba(8,10,14,.85)), linear-gradient(200deg, #243044, #2f4a5c); }
+  .tile:nth-child(6) .pic { background: linear-gradient(180deg, transparent 55%, rgba(8,10,14,.85)), linear-gradient(30deg, #1a2433, #5c4030); }
+  .tile:nth-child(7) .pic { background: linear-gradient(180deg, transparent 55%, rgba(8,10,14,.85)), linear-gradient(120deg, #1e2a22, #3d4a38); }
+  .tile:nth-child(8) .pic { background: linear-gradient(180deg, transparent 55%, rgba(8,10,14,.85)), linear-gradient(80deg, #2a2430, #3a4458); }
+  .name {
+    position: absolute; left: 12px; bottom: 10px;
+    font-size: 20px; font-weight: 750;
+  }
+  .live {
+    position: absolute; top: 10px; right: 10px;
+    font-size: 12px; letter-spacing: .08em; color: #3dd68c; font-weight: 750;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="nav">
+      <button>Home</button><button>Power</button><button>Victron</button>
+      <button>Lights</button><button class="on">Cameras</button>
+      <button>Water</button><button>Sensors</button>
+    </div>
+    <div class="wall">
+      <div class="tile"><div class="pic"></div><div class="live">LIVE</div><div class="name">Door</div></div>
+      <div class="tile"><div class="pic"></div><div class="live">LIVE</div><div class="name">Kitchen</div></div>
+      <div class="tile"><div class="pic"></div><div class="live">LIVE</div><div class="name">Dinette</div></div>
+      <div class="tile"><div class="pic"></div><div class="live">LIVE</div><div class="name">Bedroom</div></div>
+      <div class="tile"><div class="pic"></div><div class="live">LIVE</div><div class="name">Bunks</div></div>
+      <div class="tile"><div class="pic"></div><div class="live">LIVE</div><div class="name">Porch</div></div>
+      <div class="tile"><div class="pic"></div><div class="live">LIVE</div><div class="name">Rear</div></div>
+      <div class="tile"><div class="pic"></div><div class="live">LIVE</div><div class="name">Awning</div></div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+node_modules
+.next
+.data
+.env
+.env.*
+!.env.example
+*.log
+playwright-report
+test-results
+tsconfig.tsbuildinfo
+coverage
+.DS_Store
+/private-import/
+*.import.json
+*.import.csv

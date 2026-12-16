@@ -1,0 +1,11 @@
+{
+  "domain": "brinkley_cameras",
+  "name": "Brinkley cameras",
+  "codeowners": [],
+  "config_flow": false,
+  "dependencies": ["camera"],
+  "documentation": "https://www.tapo.com/en/faqs/how-to-view-tapo-camera-on-pc-nas-or-nvr-using-rtsponvif",
+  "iot_class": "local_polling",
+  "requirements": ["pytapo==3.4.45"],
+  "version": "1.0.0"
+}

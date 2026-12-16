@@ -1,0 +1,232 @@
+# Alerts. The water leak alert is on. The others are off until you
+# turn them on from the Sensors page. None of them switch a load,
+# a breaker, a slide, an awning, or a jack.
+
+automation:
+  - id: rv_apply_theme
+    alias: RV apply Brinkley theme
+    description: Puts the dark Brinkley theme on after Home Assistant starts.
+    initial_state: true
+    mode: single
+    triggers:
+      - trigger: homeassistant
+        event: start
+    actions:
+      - action: frontend.set_theme
+        data:
+          name: Brinkley Night
+          mode: dark
+
+  - id: rv_water_leak_alert
+    alias: RV water leak alert
+    description: >
+      On by default. When a leak sensor gets wet, the tablet banner turns
+      red and a notification goes to every phone with the Home Assistant app.
+      It does not close a valve. Tapo T300 sensors count once they show up
+      as moisture sensors.
+    initial_state: true
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.rv_any_water_leak
+        to: "on"
+        for:
+          seconds: 5
+    actions:
+      - action: script.rv_notify
+        data:
+          title: Water leak
+          notification_id: rv_water_leak
+          message: >
+            {% set names = state_attr('binary_sensor.rv_any_water_leak', 'wet') %}
+            Water is detected{% if names %} at {{ names }}{% endif %}.
+            Look at the tablet and dry the sensor.
+            This alert does not shut a valve.
+
+  - id: rv_water_leak_clear
+    alias: RV water leak cleared
+    description: Removes the leak notice after every leak sensor has been dry for two minutes.
+    initial_state: true
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.rv_any_water_leak
+        to: "off"
+        for:
+          minutes: 2
+    actions:
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: rv_water_leak
+      - action: script.rv_notify
+        data:
+          title: Water leak cleared
+          notification_id: rv_water_leak
+          message: The leak sensors are dry again.
+
+  - id: rv_low_battery_alert
+    alias: RV low battery alert
+    description: >
+      Off until you turn it on. Sends a notice when house battery charge
+      stays under the alert level for 10 minutes. It does not turn loads off.
+    initial_state: false
+    mode: single
+    triggers:
+      - trigger: template
+        value_template: >
+          {% set soc = states('sensor.rv_battery_charge') %}
+          {% set limit = states('input_number.rv_low_battery_percent') %}
+          {{ is_number(soc) and is_number(limit) and soc | float < limit | float }}
+        for:
+          minutes: 10
+    actions:
+      - action: script.rv_notify
+        data:
+          title: House battery is low
+          notification_id: rv_low_battery
+          message: >
+            Battery charge is {{ states('sensor.rv_battery_charge') }}%.
+            Time to go: {{ states('sensor.rv_time_to_go') }}.
+            This alert does not turn anything off.
+
+  - id: rv_shore_power_lost
+    alias: RV shore power lost alert
+    description: >
+      Off until you turn it on. Sends a notice when shore power was present
+      and then drops for two minutes. Turn it off while boondocking if you
+      do not want an alert every time you unplug. It does not close a breaker.
+    initial_state: false
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.rv_shore_connected
+        from: "on"
+        to: "off"
+        for:
+          minutes: 2
+    actions:
+      - action: script.rv_notify
+        data:
+          title: Shore power lost
+          notification_id: rv_shore_lost
+          message: >
+            Shore power dropped. AC source is {{ states('sensor.rv_ac_source') }}.
+            Watchdog voltage is {{ states('sensor.rv_watchdog_voltage') }} V.
+            This alert does not change a switch.
+
+  - id: rv_watchdog_fault_alert
+    alias: RV Watchdog fault alert
+    description: >
+      Off until you turn it on. Sends a notice when the Hughes Power Watchdog
+      reports an error code other than 0. It does not reset the Watchdog
+      or close its relay.
+    initial_state: false
+    mode: single
+    triggers:
+      - trigger: template
+        value_template: >
+          {% set code = states('sensor.rv_watchdog_error_code') %}
+          {{ is_number(code) and code | float != 0 }}
+        for:
+          minutes: 1
+    actions:
+      - action: script.rv_notify
+        data:
+          title: Power Watchdog fault
+          notification_id: rv_watchdog_fault
+          message: >
+            The Power Watchdog reports a fault.
+            Code {{ states('sensor.rv_watchdog_error_code') }}.
+            {{ states('sensor.rv_watchdog_error') }}.
+            Line voltage {{ states('sensor.rv_watchdog_voltage') }} V.
+            This alert does not reset the Watchdog.
+
+  - id: rv_tank_full_alert
+    alias: RV tank full alert
+    description: >
+      Off until you turn it on. Sends a notice when a grey or black tank
+      stays at or above the full level for 15 minutes. Fresh water is not
+      included. It does not open a dump valve.
+    initial_state: false
+    mode: single
+    triggers:
+      - trigger: template
+        value_template: >
+          {% set limit = states('input_number.rv_tank_full_percent') | float(90) %}
+          {% set tanks = ['sensor.rv_tank_grey', 'sensor.rv_tank_grey_2', 'sensor.rv_tank_black'] %}
+          {% set ns = namespace(hit=false) %}
+          {% for eid in tanks %}
+            {% if is_number(states(eid)) and states(eid) | float >= limit %}
+              {% set ns.hit = true %}
+            {% endif %}
+          {% endfor %}
+          {{ ns.hit }}
+        for:
+          minutes: 15
+    actions:
+      - action: script.rv_notify
+        data:
+          title: Waste tank is getting full
+          notification_id: rv_tank_full
+          message: >
+            {% set limit = states('input_number.rv_tank_full_percent') | float(90) %}
+            {% if is_number(states('sensor.rv_tank_grey')) and states('sensor.rv_tank_grey') | float >= limit %}
+              Grey tank is {{ states('sensor.rv_tank_grey') }}%.
+            {% endif %}
+            {% if is_number(states('sensor.rv_tank_grey_2')) and states('sensor.rv_tank_grey_2') | float >= limit %}
+              Second grey tank is {{ states('sensor.rv_tank_grey_2') }}%.
+            {% endif %}
+            {% if is_number(states('sensor.rv_tank_black')) and states('sensor.rv_tank_black') | float >= limit %}
+              Black tank is {{ states('sensor.rv_tank_black') }}%.
+            {% endif %}
+            This alert does not open a dump valve.
+
+  - id: rv_fresh_water_low
+    alias: RV fresh water low alert
+    description: >
+      Off until you turn it on. Sends a notice when the fresh tank stays
+      under the low level for 15 minutes. It does not turn the pump off.
+    initial_state: false
+    mode: single
+    triggers:
+      - trigger: template
+        value_template: >
+          {% set level = states('sensor.rv_tank_fresh') %}
+          {% set limit = states('input_number.rv_fresh_low_percent') %}
+          {{ is_number(level) and is_number(limit) and level | float < limit | float }}
+        for:
+          minutes: 15
+    actions:
+      - action: script.rv_notify
+        data:
+          title: Fresh water is low
+          notification_id: rv_fresh_low
+          message: >
+            Fresh water is {{ states('sensor.rv_tank_fresh') }}%.
+            This alert does not turn the pump off.
+
+  - id: rv_freeze_warning
+    alias: RV freeze warning
+    description: >
+      Off until you turn it on. Sends a notice when the coldest temperature
+      sensor on the coach stays under the freeze level for 15 minutes.
+      It does not turn the tank heater or furnace on.
+    initial_state: false
+    mode: single
+    triggers:
+      - trigger: template
+        value_template: >
+          {% set temp = states('sensor.rv_coldest_temp') %}
+          {% set limit = states('input_number.rv_freeze_temp_f') %}
+          {{ is_number(temp) and is_number(limit) and temp | float < limit | float }}
+        for:
+          minutes: 15
+    actions:
+      - action: script.rv_notify
+        data:
+          title: Freeze warning
+          notification_id: rv_freeze
+          message: >
+            The coldest sensor on the coach is {{ states('sensor.rv_coldest_temp') }}°F.
+            Check the bay and the tanks.
+            This alert does not turn a heater on.

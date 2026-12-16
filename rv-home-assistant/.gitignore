@@ -1,0 +1,13 @@
+secrets.yaml
+esphome/secrets.yaml
+home-assistant.log*
+home-assistant_v2.db*
+.storage/
+.cloud/
+.HA_VERSION
+deps/
+tts/
+__pycache__/
+*.pyc
+.esphome/
+.cache/
